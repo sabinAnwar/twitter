@@ -1,10 +1,6 @@
-// Runs before every request (pages, API routes and images).
-// 1. IP allowlist: while ALLOWED_IPS is set, only those addresses can open the app.
-// 2. Layer 2 of Milestone 4: /profile needs a valid token before the page loads.
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_NAME, verifyToken } from "@/lib/jwt";
 
-// "127.0.0.1, ::1, 203.0.113.7" → ["127.0.0.1", "::1", "203.0.113.7"]
 function allowedIps(): string[] {
   return (process.env.ALLOWED_IPS ?? "")
     .split(",")
