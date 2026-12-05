@@ -15,7 +15,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error); // shows up in the browser console for debugging
+    console.error(error); 
   }, [error]);
 
   return (

@@ -33,4 +33,5 @@ const CommentSchema = new Schema<IComment>(
 
 // Rebuilt on hot reload in development, so schema changes apply (see models/Tweet.ts)
 if (process.env.NODE_ENV !== "production" && models.Comment) deleteModel("Comment");
-export const Comment: Model<IComment> = model<IComment>("Comment", CommentSchema);
+export const Comment: Model<IComment> =
+  (models.Comment as Model<IComment>) ?? model<IComment>("Comment", CommentSchema);

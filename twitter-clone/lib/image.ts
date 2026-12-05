@@ -1,6 +1,3 @@
-// Browser only.
-// Make a picture smaller before uploading it: big screenshots are often 2-3 MB,
-// after this they are usually 150-400 KB and still look sharp.
 
 export type PreparedImage = {
   blob: Blob;

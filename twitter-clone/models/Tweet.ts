@@ -1,6 +1,5 @@
 import { Schema, model, models, deleteModel, Model, Types } from "mongoose";
 
-// An image attached to a tweet. The bytes live in MongoDB and are served by
 // GET /api/tweets/<id>/image, so lists of tweets never carry the heavy data.
 export interface ITweetImage {
   data: Buffer;
@@ -81,6 +80,9 @@ const TweetSchema = new Schema<ITweet>(
 // In development, hot reloading runs this file again but Mongoose still has
 // the OLD model in memory. Reusing it (`models.Tweet ?? ...`) would silently
 // keep an old schema after you change it (e.g. likedBy: names -> ids), so we
-// drop it and build it again with the current schema.
+// drop it in development and build it again with the current schema.
+// In production the model is created once and then reused (`models.Tweet ??`),
+// because Next.js may load this file more than once during the build.
 if (process.env.NODE_ENV !== "production" && models.Tweet) deleteModel("Tweet");
-export const Tweet: Model<ITweet> = model<ITweet>("Tweet", TweetSchema);
+export const Tweet: Model<ITweet> =
+  (models.Tweet as Model<ITweet>) ?? model<ITweet>("Tweet", TweetSchema);

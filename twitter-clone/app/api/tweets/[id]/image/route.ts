@@ -1,4 +1,3 @@
-// GET /api/tweets/<id>/image  →  the picture of a tweet (public)
 import { isValidObjectId } from "mongoose";
 import { makeSureDbIsReady } from "@/lib/db";
 import { visibleTweets } from "@/lib/visibility";

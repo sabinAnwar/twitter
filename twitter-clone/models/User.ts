@@ -28,4 +28,5 @@ const UserSchema = new Schema<IUser>(
 
 // Rebuilt on hot reload in development, so schema changes apply (see models/Tweet.ts)
 if (process.env.NODE_ENV !== "production" && models.User) deleteModel("User");
-export const User: Model<IUser> = model<IUser>("User", UserSchema);
+export const User: Model<IUser> =
+  (models.User as Model<IUser>) ?? model<IUser>("User", UserSchema);

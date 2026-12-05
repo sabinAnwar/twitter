@@ -3,9 +3,8 @@ export interface Tweet {
   _id: string;
   content: string;
   author: string;
-  likedBy: string[]; // user ids
-  dislikedBy: string[]; // user ids
-  // Only the size: the picture itself is loaded from /api/tweets/<id>/image
+  likedBy: string[]; 
+  dislikedBy: string[]; 
   image: { width: number; height: number } | null;
   commentCount: number;
   createdAt: string;
