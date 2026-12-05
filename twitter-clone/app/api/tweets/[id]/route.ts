@@ -1,7 +1,8 @@
-// app/api/tweets/[id]/route.ts
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { visibleTweets } from "@/lib/visibility";
+import { Comment } from "@/models/Comment";
 import { Tweet } from "@/models/Tweet";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -14,7 +15,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 
   await makeSureDbIsReady();
-  const tweet = await Tweet.findById(id);
+  // Without the image bytes: the picture has its own route (/api/tweets/<id>/image)
+  const tweet = await Tweet.findOne({ _id: id, ...visibleTweets }).select("-image.data");
   if (!tweet) {
     return Response.json({ error: "Tweet not found" }, { status: 404 });
   }
@@ -46,10 +48,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   }
 
   await makeSureDbIsReady();
-  const tweet = await Tweet.findByIdAndUpdate(
-    id,
+  const tweet = await Tweet.findOneAndUpdate(
+    { _id: id, ...visibleTweets },
     { $inc: { [field]: 1 } }, // "increase this field by 1", inside the DB
-    { returnDocument: "after" }, // give me the tweet AFTER the update
+    { returnDocument: "after", projection: { "image.data": 0 } }, // the tweet AFTER the update
   );
 
   if (!tweet) {
@@ -88,5 +90,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   }
 
   await tweet.deleteOne();
+  await Comment.deleteMany({ tweetId: tweet._id }); // its comments go too
   return Response.json({ message: "Tweet deleted successfully" });
 }

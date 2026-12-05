@@ -1,40 +1,88 @@
-// app/api/tweets/route.ts
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { readTweets, toTweet } from "@/lib/tweets";
 import { Tweet } from "@/models/Tweet";
 
-// GET /api/tweets  →  public: all tweets, newest first
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (the browser shrinks images before uploading)
+
+// GET /api/tweets  →  public: all tweets, newest first (without image bytes)
 export async function GET() {
-  await makeSureDbIsReady();
   try {
-    const tweets = await Tweet.find({}).sort({ createdAt: -1 });
-    return Response.json(tweets);
+    return Response.json(await readTweets());
   } catch {
     return Response.json({ error: "Error fetching tweets" }, { status: 500 });
   }
 }
 
-// POST /api/tweets  →  requires a login
+// A picture size has to be a sensible whole number, otherwise use a default
+function size(value: FormDataEntryValue | null, fallback: number): number {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 && n <= 10000 ? n : fallback;
+}
+
+// POST /api/tweets  →  requires a login.
+// Accepts JSON { content } or FormData (content, image, width, height).
 export async function POST(request: Request) {
   const authUser = await getAuthUser();
   if (!authUser) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  await makeSureDbIsReady();
-  const body: { content?: unknown } = await request.json();
+  let content: unknown;
+  let file: File | null = null;
+  let width = 1200;
+  let height = 900;
+  let hasFaces = true; // unknown → treat as "shows people" (hidden in production)
 
   try {
+    if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
+      const form = await request.formData();
+      content = form.get("content") ?? "";
+      const image = form.get("image");
+      if (image instanceof File && image.size > 0) file = image;
+      width = size(form.get("width"), width);
+      height = size(form.get("height"), height);
+      hasFaces = form.get("hasFaces") !== "false";
+    } else {
+      const body: { content?: unknown } = await request.json();
+      content = body.content;
+    }
+  } catch {
+    return Response.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const text = typeof content === "string" ? content.trim() : "";
+  if (!text && !file) {
+    return Response.json({ error: "Write something or add an image" }, { status: 400 });
+  }
+  if (file && !IMAGE_TYPES.includes(file.type)) {
+    return Response.json({ error: "Only JPEG, PNG, WebP or GIF images" }, { status: 400 });
+  }
+  if (file && file.size > MAX_IMAGE_BYTES) {
+    return Response.json({ error: "The image is too big (max 3 MB)" }, { status: 413 });
+  }
+
+  await makeSureDbIsReady();
+  try {
     const tweet = await Tweet.create({
-      content: typeof body.content === "string" ? body.content : undefined,
+      content: text,
       // The author comes from the verified token, NOT from the request body.
       author: authUser.username,
+      image: file
+        ? {
+            data: Buffer.from(await file.arrayBuffer()),
+            contentType: file.type,
+            width,
+            height,
+            hasFaces,
+          }
+        : undefined,
     });
-    return Response.json(tweet, { status: 201 });
+    return Response.json(toTweet(tweet), { status: 201 });
   } catch (error) {
-    // e.g. content missing or too long → Mongoose validation error
-    const message =
-      error instanceof Error ? error.message : "Error creating tweet";
+    // e.g. content too long → Mongoose validation error
+    const message = error instanceof Error ? error.message : "Error creating tweet";
     return Response.json({ error: message }, { status: 400 });
   }
 }

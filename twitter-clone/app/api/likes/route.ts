@@ -1,9 +1,9 @@
-// app/api/likes/route.ts
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { visibleTweets } from "@/lib/visibility";
 import { Tweet } from "@/models/Tweet";
 
-// GET /api/likes  →  the ids of all tweets the logged-in user liked
+// GET /api/likes  →  the ids of all tweets the logged-in user liked or disliked
 export async function GET() {
   const authUser = await getAuthUser();
   if (!authUser) {
@@ -11,9 +11,14 @@ export async function GET() {
   }
 
   await makeSureDbIsReady();
-  const tweets = await Tweet.find({ likedBy: authUser.username }).select("_id");
+  const me = authUser.username;
+  const [liked, disliked] = await Promise.all([
+    Tweet.find({ likedBy: me, ...visibleTweets }).select("_id"),
+    Tweet.find({ dislikedBy: me, ...visibleTweets }).select("_id"),
+  ]);
 
   return Response.json({
-    likedTweetIds: tweets.map((tweet) => tweet._id.toString()),
+    likedTweetIds: liked.map((tweet) => tweet._id.toString()),
+    dislikedTweetIds: disliked.map((tweet) => tweet._id.toString()),
   });
 }

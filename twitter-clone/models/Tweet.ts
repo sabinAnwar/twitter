@@ -1,5 +1,14 @@
-// models/Tweet.ts
 import { Schema, model, models, Model } from "mongoose";
+
+// An image attached to a tweet. The bytes live in MongoDB and are served by
+// GET /api/tweets/<id>/image, so lists of tweets never carry the heavy data.
+export interface ITweetImage {
+  data: Buffer;
+  contentType: string;
+  width: number;
+  height: number;
+  hasFaces?: boolean; // true → hidden in production (lib/visibility.ts)
+}
 
 // 1. The INTERFACE: what a tweet looks like, for TypeScript
 export interface ITweet {
@@ -7,23 +16,39 @@ export interface ITweet {
   author: string;
   upvotes: number;
   downvotes: number;
-  likedBy: string[]; 
+  likedBy: string[];
+  dislikedBy: string[];
+  image?: ITweetImage;
   createdAt: Date;
   updatedAt: Date;
 }
 
+const TweetImageSchema = new Schema<ITweetImage>(
+  {
+    data: { type: Buffer, required: true },
+    contentType: { type: String, required: true },
+    width: { type: Number, required: true },
+    height: { type: Number, required: true },
+    hasFaces: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
 // 2. The SCHEMA: the blueprint that Mongoose enforces at runtime
 const TweetSchema = new Schema<ITweet>(
   {
+    // Not "required" any more: a tweet can be only an image.
+    // The POST route checks that there is text OR an image.
     content: {
       type: String,
-      required: true,
+      default: "",
       maxlength: [280, "A tweet cannot be longer than 280 characters"],
     },
     author: {
       type: String,
       default: "anonymous",
     },
+    // Milestone 3 counters (still in the API: PATCH /api/tweets/<id>)
     upvotes: {
       type: Number,
       default: 0,
@@ -36,6 +61,15 @@ const TweetSchema = new Schema<ITweet>(
     likedBy: {
       type: [String],
       default: [],
+    },
+    // Same idea for dislikes. A user is in likedBy OR dislikedBy, never both.
+    dislikedBy: {
+      type: [String],
+      default: [],
+    },
+    image: {
+      type: TweetImageSchema,
+      default: undefined,
     },
   },
   { timestamps: true },
