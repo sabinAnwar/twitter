@@ -28,6 +28,27 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+/* Tailwind v4 gives buttons the normal arrow cursor. Show the hand on
+   everything clickable, and a "not allowed" cursor on disabled buttons. */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  [role="tab"],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  label:has(input[type="checkbox"]),
+  label:has(input[type="file"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 /* A white card with soft corners, used everywhere */
 @utility card {
   border-radius: 1rem;
