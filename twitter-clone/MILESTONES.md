@@ -97,6 +97,9 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 
 - **Optional IP allowlist (off)** → `proxy.ts` runs before every page, API route and image; only when `ALLOWED_IPS` is set (template in `.env.local.example`) do other IP addresses get `403 This app is private for now.` It is not set now, so everyone can open the app.
 - **Faces hidden from everyone** → `lib/visibility.ts`: tweets whose image has `image.hasFaces: true` are left out of every query (feed, tweet page, image URL, likes, comments). The pictures stay in the database; `HIDE_FACE_IMAGES=false` in `.env.local` shows them on your own computer. When uploading, the tweet box asks "This picture shows people" (on by default).
+- **Where the images are stored** → in MongoDB Atlas (database `twitter-clone`, collection `tweets`, field `image.data` of each tweet, about 1.7 MB for all screenshots), served by `GET /api/tweets/[id]/image`. They are not in the Git repository.
+- **A lively class: made-up classmates, likes and comments** → `scripts/seed-community.mjs` creates 10 invented classmate accounts (`devdreamer`, `react_rita`, `bugbuster`, ...; not real people, random unknown passwords, so nobody can log in with them), gives each imported tweet the author from `scripts/slack-images.json` (the two Kahoot wins stay with `Sabin`), and adds likes, a few dislikes and the funny comments listed there. Everything it creates is marked `seeded: true`: running it again replaces its own likes/comments, real users' likes and comments are kept. Run after the import:
+  `node --env-file=.env.local scripts/seed-community.mjs`
 - **Import a folder of images as tweets** → `scripts/import-images.mjs` (shrinks each image with `sharp`, saves it in MongoDB; text and `hasFaces` come from `scripts/slack-images.json`; running it again updates instead of duplicating):
   `node --env-file=.env.local scripts/import-images.mjs "<folder>" <username>`
 
