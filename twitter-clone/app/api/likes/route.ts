@@ -11,7 +11,7 @@ export async function GET() {
   }
 
   await makeSureDbIsReady();
-  const me = authUser.username;
+  const me = authUser.id; // likedBy / dislikedBy store user ids
   const [liked, disliked] = await Promise.all([
     Tweet.find({ likedBy: me, ...visibleTweets }).select("_id"),
     Tweet.find({ dislikedBy: me, ...visibleTweets }).select("_id"),

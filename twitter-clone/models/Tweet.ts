@@ -1,4 +1,4 @@
-import { Schema, model, models, Model } from "mongoose";
+import { Schema, model, models, Model, Types } from "mongoose";
 
 // An image attached to a tweet. The bytes live in MongoDB and are served by
 // GET /api/tweets/<id>/image, so lists of tweets never carry the heavy data.
@@ -16,8 +16,8 @@ export interface ITweet {
   author: string;
   upvotes: number;
   downvotes: number;
-  likedBy: string[];
-  dislikedBy: string[];
+  likedBy: Types.ObjectId[]; // ids of the users who liked it
+  dislikedBy: Types.ObjectId[];
   image?: ITweetImage;
   createdAt: Date;
   updatedAt: Date;
@@ -57,14 +57,16 @@ const TweetSchema = new Schema<ITweet>(
       type: Number,
       default: 0,
     },
-    // Milestone 4: one like per user, and you can take it back
+    // Milestone 4: one like per user, and you can take it back.
+    // We store the user's id (not the name): ids never change and point to
+    // the User document (ref), so .populate("likedBy") could load the users.
     likedBy: {
-      type: [String],
+      type: [{ type: Schema.Types.ObjectId, ref: "User" }],
       default: [],
     },
     // Same idea for dislikes. A user is in likedBy OR dislikedBy, never both.
     dislikedBy: {
-      type: [String],
+      type: [{ type: Schema.Types.ObjectId, ref: "User" }],
       default: [],
     },
     image: {

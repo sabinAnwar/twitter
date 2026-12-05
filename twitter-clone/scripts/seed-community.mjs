@@ -4,6 +4,8 @@
 //
 // Usage (from the twitter-clone folder, after scripts/import-images.mjs):
 //   node --env-file=.env.local scripts/seed-community.mjs
+// (likedBy / dislikedBy store user ids; run migrate-likes-to-ids.mjs once
+// if your database still has names in there)
 //
 // - The classmates are invented names, not real people. They get a random
 //   password nobody knows, so they can't be used to log in.
@@ -83,6 +85,13 @@ console.log(`classmates: ${created} created, ${CLASSMATES.length - created} alre
 // The real "Sabin" account also likes and comments
 const everyone = [...CLASSMATES, "Sabin"];
 
+// likedBy / dislikedBy store user ids → look up the id of every name
+const idOf = new Map(
+  (await users.find({ username: { $in: everyone } }, { projection: { username: 1 } }).toArray()).map(
+    (u) => [u.username, u._id],
+  ),
+);
+
 // 2. Authors, likes, dislikes and comments for every imported tweet
 let likesTotal = 0;
 let commentsTotal = 0;
@@ -105,17 +114,18 @@ for (const [file, entry] of Object.entries(captions)) {
   const dislikers = random() < 0.25 ? pick(others.filter((n) => !likers.includes(n)), 1, random) : [];
 
   // keep likes from real users, replace the seeded ones
-  const seeded = new Set(everyone);
-  const realLikes = (tweet.likedBy ?? []).filter((n) => !seeded.has(n));
-  const realDislikes = (tweet.dislikedBy ?? []).filter((n) => !seeded.has(n));
+  const seeded = new Set([...idOf.values()].map(String));
+  const realLikes = (tweet.likedBy ?? []).filter((id) => !seeded.has(String(id)));
+  const realDislikes = (tweet.dislikedBy ?? []).filter((id) => !seeded.has(String(id)));
+  const ids = (names) => names.map((name) => idOf.get(name)).filter(Boolean);
 
   await tweets.updateOne(
     { _id: tweet._id },
     {
       $set: {
         author,
-        likedBy: [...realLikes, ...likers],
-        dislikedBy: [...realDislikes, ...dislikers],
+        likedBy: [...realLikes, ...ids(likers)],
+        dislikedBy: [...realDislikes, ...ids(dislikers)],
         updatedAt: new Date(),
       },
     },

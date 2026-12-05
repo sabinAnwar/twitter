@@ -15,6 +15,6 @@ export async function GET() {
   const stillExists = await User.exists({ _id: authUser.id });
 
   return Response.json({
-    user: stillExists ? { username: authUser.username } : null,
+    user: stillExists ? { id: authUser.id, username: authUser.username } : null,
   });
 }

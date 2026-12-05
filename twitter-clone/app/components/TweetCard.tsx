@@ -28,7 +28,8 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
 
   // Everyone else's reactions come from the server data, yours comes from Context.
   // That way the numbers change the moment you click, before the server answered.
-  const others = (names: string[] = []) => names.filter((n) => n !== user?.username).length;
+  // likedBy / dislikedBy contain user ids, so we compare with my id
+  const others = (ids: string[] = []) => ids.filter((id) => id !== user?.id).length;
   const likeCount = others(tweet.likedBy) + (liked ? 1 : 0);
   const dislikeCount = others(tweet.dislikedBy) + (disliked ? 1 : 0);
 

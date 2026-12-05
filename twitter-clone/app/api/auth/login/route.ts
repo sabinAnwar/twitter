@@ -39,5 +39,5 @@ export async function POST(request: Request) {
   const token = signToken({ id: user._id.toString(), username: user.username });
   await setAuthCookie(token);
 
-  return Response.json({ user: { username: user.username } });
+  return Response.json({ user: { id: user._id.toString(), username: user.username } });
 }

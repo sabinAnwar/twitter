@@ -53,7 +53,7 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Login + register page → `app/login/page.tsx`
 - `POST /api/tweets` needs a login, author comes from the token → `app/api/tweets/route.ts`
 - `GET` + `DELETE` with owner check (`401` / `400` / `403` / `404`) → `app/api/tweets/[id]/route.ts`
-- `likedBy` field → `models/Tweet.ts`
+- `likedBy` field → `models/Tweet.ts` (stores user **ids** as ObjectIds with `ref: "User"`, not usernames; `scripts/migrate-likes-to-ids.mjs` converted the old data)
 - Like / unlike route (`$addToSet` / `$pull`) → `app/api/tweets/[id]/like/route.ts`
 - My liked tweets → `app/api/likes/route.ts`
 - LikesContext with optimistic update + rollback → `context/LikesContext.tsx`

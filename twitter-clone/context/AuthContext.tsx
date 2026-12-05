@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-type AuthUser = { username: string };
+type AuthUser = { id: string; username: string };
 
 type AuthContextValue = {
   user: AuthUser | null;

@@ -18,7 +18,7 @@ export async function reactToTweet(id: string, kind: ReactionKind) {
   }
 
   await makeSureDbIsReady();
-  const me = authUser.username;
+  const me = authUser.id; // the user id from the token (stored as an ObjectId)
   const field = kind === "like" ? "likedBy" : "dislikedBy";
   const other = kind === "like" ? "dislikedBy" : "likedBy";
 
@@ -41,7 +41,7 @@ export async function reactToTweet(id: string, kind: ReactionKind) {
   await clearFeedCache(); // like counts in the cached feed are now outdated
 
   return Response.json({
-    liked: tweet.likedBy.includes(me),
-    disliked: tweet.dislikedBy.includes(me),
+    liked: tweet.likedBy.some((id) => id.toString() === me),
+    disliked: tweet.dislikedBy.some((id) => id.toString() === me),
   });
 }

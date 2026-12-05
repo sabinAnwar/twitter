@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     await setAuthCookie(token);
 
     return Response.json(
-      { user: { username: user.username } },
+      { user: { id: user._id.toString(), username: user.username } },
       { status: 201 },
     );
   } catch (error) {

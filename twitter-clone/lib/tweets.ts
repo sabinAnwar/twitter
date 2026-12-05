@@ -13,8 +13,8 @@ type TweetDoc = {
   _id: { toString(): string };
   content?: string;
   author: string;
-  likedBy?: string[];
-  dislikedBy?: string[];
+  likedBy?: { toString(): string }[]; // user ids (ObjectIds)
+  dislikedBy?: { toString(): string }[];
   image?: { width?: number; height?: number } | null;
   createdAt: Date;
 };
@@ -34,8 +34,8 @@ export function toTweet(doc: TweetDoc, commentCount = 0): Tweet {
     _id: doc._id.toString(),
     content: doc.content ?? "",
     author: doc.author,
-    likedBy: doc.likedBy ?? [],
-    dislikedBy: doc.dislikedBy ?? [],
+    likedBy: (doc.likedBy ?? []).map(String),
+    dislikedBy: (doc.dislikedBy ?? []).map(String),
     image:
       doc.image?.width && doc.image?.height
         ? { width: doc.image.width, height: doc.image.height }
