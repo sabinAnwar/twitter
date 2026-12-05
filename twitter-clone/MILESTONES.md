@@ -65,7 +65,9 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Stretch: `/api/auth/me` checks that the user still exists → `app/api/auth/me/route.ts`
 - Extra: usernames are not case-sensitive → `app/api/auth/login/route.ts`, `register/route.ts`
 
-## Milestone 5: Deployment ✅ (prepared) / ⏳ (Vercel deploy)
+## Milestone 5: Deployment ✅
+
+- **Live:** https://twitter-clone-seven-ashy.vercel.app (Vercel + MongoDB Atlas, new production database user and `JWT_SECRET`)
 
 - Production build works (`npm run build`, `npm start`) → tested
 - Secrets stay out of Git → `.gitignore` (`.env*`), template `.env.local.example`
@@ -76,11 +78,16 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Production basics → no `NEXT_PUBLIC_` variables; every API route that changes data checks the login itself; JWT cookie is `httpOnly` and `secure` in production; `npm audit`: 0 vulnerabilities.
 - Mallory's test → protected routes answer 401 without a cookie; no secrets in the frontend; no `.env` file has ever been committed (only `.env.local.example`).
 - Stretch: Docker → `next.config.ts` (`output: "standalone"`), `Dockerfile`, `.dockerignore`
-- ⏳ Still to do by you (core):
-  1. Atlas: create a **new** database user for production with `readWrite` on this one database only; Network Access `0.0.0.0/0`.
-  2. Vercel: import the repo (Root Directory `twitter-clone`), add `MONGODB_URI` (with the new user) and a **new** `JWT_SECRET`, deploy, then register, tweet and like on the live URL.
-  3. Change a variable in Vercel, see that nothing changes, then redeploy.
 - ⏳ Optional stretch: a branch with its own preview URL; edit a tweet in Atlas and watch the live app change; static export of an M1 project to GitHub Pages; `docker build` + `docker run` locally.
+
+## Bonus Toolbox (optional, the old Milestone 6) ✅
+
+- **Tailwind polish: reusable Button** → `app/components/Button.tsx` (variants `primary` / `secondary` / `danger`, sizes `sm` / `md` / `lg`, passes through every normal button prop), used for Tweet, Comment, Log in and Try again.
+- **Tailwind polish: dark mode** → `@custom-variant dark` + theme colours as CSS variables in `app/globals.css`; switch in the menu (`app/components/ThemeToggle.tsx`), saved in `localStorage`, otherwise follows the operating system; a tiny script in `app/layout.tsx` sets it before the page paints (no white flash).
+- **Tailwind polish: small animations** → like / dislike icons pop (`animate-pop`), buttons shrink a little when pressed (`active:scale-95`), plus the animated avatars and coding girl.
+- **Server Components & ISR** → `/explore` (`app/explore/page.tsx`): the 10 most liked tweets, the same for everybody. `lib/explore.ts` caches the list with `"use cache"` + `cacheLife({ revalidate: 30 })` (with `cacheComponents` this replaces `export const revalidate = 30`) and `cacheTag("explore")`; `POST` and `DELETE` call `revalidateTag("explore", "max")`, so a new tweet shows up right away. The page shows when the list was built. Tested: same time for 30 s, new time after that and right after posting. The build still never touches the database.
+- **`proxy.ts` up close** → matcher (no redirect loop on `/login`), absolute redirect URL, `proxy` instead of `middleware`, and the route handlers still check the token themselves (Milestone 4).
+- **Caching with Redis** → not done: needs an extra hosted Redis service; for this app the Explore cache above covers the same idea.
 
 ## Extra features (beyond the milestones)
 
@@ -97,5 +104,5 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 
 ## Not done (optional extras)
 
-- Bonus toolbox: dark mode, ISR, Redis caching → optional, not required for the milestones
+- Bonus toolbox: Redis caching → optional, needs an extra service
 - M5 stretch: preview deployments, static export to GitHub Pages → done in Vercel / a separate project
