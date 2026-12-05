@@ -1,9 +1,14 @@
 // app/page.tsx
 "use client";
 import { SubmitEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import TweetCard from "@/app/components/TweetCard";
+import { useAuth } from "@/context/AuthContext";
 import type { Tweet } from "@/app/types/tweet";
 
 export default function Home() {
+  const { user } = useAuth();
+  const router = useRouter();
   const [tweets, setTweets] = useState<Tweet[]>([]);
   const [content, setContent] = useState("");
 
@@ -17,7 +22,7 @@ export default function Home() {
     loadTweets();
   }, []);
 
-  // Create a new tweet
+  // Create a new tweet. No author is sent: the server knows who you are.
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -27,6 +32,10 @@ export default function Home() {
       body: JSON.stringify({ content }),
     });
 
+    if (res.status === 401) {
+      router.push("/login"); // not logged in → go log in
+      return;
+    }
     if (!res.ok) {
       const err: { error: string } = await res.json();
       alert(err.error);
@@ -34,7 +43,7 @@ export default function Home() {
     }
 
     const newTweet: Tweet = await res.json();
-    setTweets([newTweet, ...tweets]);
+    setTweets((previous) => [newTweet, ...previous]);
     setContent("");
   }
 
@@ -45,37 +54,60 @@ export default function Home() {
       body: JSON.stringify({ type }),
     });
 
+    if (res.status === 401) {
+      router.push("/login");
+      return;
+    }
     if (!res.ok) return;
 
     const updatedTweet: Tweet = await res.json();
     // replace the old version of this tweet with the updated one
-    setTweets(tweets.map((t) => (t._id === updatedTweet._id ? updatedTweet : t)));
+    setTweets((previous) =>
+      previous.map((t) => (t._id === updatedTweet._id ? updatedTweet : t)),
+    );
+  }
+
+  async function handleDelete(id: string) {
+    if (!confirm("Delete this tweet?")) return;
+
+    const res = await fetch(`/api/tweets/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const err: { error: string } = await res.json();
+      alert(err.error);
+      return;
+    }
+    setTweets((previous) => previous.filter((t) => t._id !== id));
   }
 
   return (
-    <main>
-      <h1>My Twitter Clone</h1>
+    <main className="mx-auto w-full max-w-xl">
+      <h1 className="p-4 text-2xl font-bold">Home</h1>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="What's happening?"
-        />
-        <button type="submit">Tweet</button>
-      </form>
+      {user ? (
+        <form onSubmit={handleSubmit} className="flex gap-2 border-b p-4">
+          <input
+            className="flex-1 border p-2"
+            value={content}
+            maxLength={280}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="What's happening?"
+          />
+          <button type="submit" className="border px-3 py-1">
+            Tweet
+          </button>
+        </form>
+      ) : (
+        <p className="border-b p-4 text-gray-500">Log in to write a tweet.</p>
+      )}
 
       <ul>
         {tweets.map((tweet) => (
-          <li key={tweet._id}>
-            {tweet.content}
-            <button onClick={() => handleVote(tweet._id, "up")}>
-              👍 {tweet.upvotes}
-            </button>
-            <button onClick={() => handleVote(tweet._id, "down")}>
-              👎 {tweet.downvotes}
-            </button>
-          </li>
+          <TweetCard
+            key={tweet._id}
+            tweet={tweet}
+            onVote={handleVote}
+            onDelete={handleDelete}
+          />
         ))}
       </ul>
     </main>

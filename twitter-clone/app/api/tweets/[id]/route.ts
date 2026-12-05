@@ -1,16 +1,40 @@
 // app/api/tweets/[id]/route.ts
+import { isValidObjectId } from "mongoose";
+import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { Tweet } from "@/models/Tweet";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-// PATCH /api/tweets/<id>  with body { "type": "up" } or { "type": "down" }
-export async function PATCH(request: Request, { params }: RouteContext) {
+// GET /api/tweets/<id>  →  public
+export async function GET(_request: Request, { params }: RouteContext) {
+  const { id } = await params;
+  if (!isValidObjectId(id)) {
+    return Response.json({ error: "Invalid tweet id" }, { status: 400 });
+  }
+
   await makeSureDbIsReady();
+  const tweet = await Tweet.findById(id);
+  if (!tweet) {
+    return Response.json({ error: "Tweet not found" }, { status: 404 });
+  }
+  return Response.json(tweet);
+}
+
+// PATCH /api/tweets/<id>  with body { "type": "up" } or { "type": "down" }
+// Stretch goal: voting now needs a login too.
+export async function PATCH(request: Request, { params }: RouteContext) {
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const { id } = await params;
-  const { type }: { type?: string } = await request.json();
+  if (!isValidObjectId(id)) {
+    return Response.json({ error: "Invalid tweet id" }, { status: 400 });
+  }
 
+  const { type }: { type?: unknown } = await request.json();
   const field =
     type === "up" ? "upvotes" : type === "down" ? "downvotes" : null;
 
@@ -21,19 +45,48 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     );
   }
 
-  try {
-    const tweet = await Tweet.findByIdAndUpdate(
-      id,
-      { $inc: { [field]: 1 } },
-      { new: true },
-    );
+  await makeSureDbIsReady();
+  const tweet = await Tweet.findByIdAndUpdate(
+    id,
+    { $inc: { [field]: 1 } }, // "increase this field by 1", inside the DB
+    { returnDocument: "after" }, // give me the tweet AFTER the update
+  );
 
-    if (!tweet) {
-      return Response.json({ error: "Tweet not found" }, { status: 404 });
-    }
+  if (!tweet) {
+    return Response.json({ error: "Tweet not found" }, { status: 404 });
+  }
+  return Response.json(tweet);
+}
 
-    return Response.json(tweet);
-  } catch (error) {
+// DELETE /api/tweets/<id>  →  logged in AND only your own tweets
+export async function DELETE(_request: Request, { params }: RouteContext) {
+  // 1. Who are you?
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  if (!isValidObjectId(id)) {
     return Response.json({ error: "Invalid tweet id" }, { status: 400 });
   }
+
+  await makeSureDbIsReady();
+
+  // 2. Does it exist?
+  const tweet = await Tweet.findById(id);
+  if (!tweet) {
+    return Response.json({ error: "Tweet not found" }, { status: 404 });
+  }
+
+  // 3. Is it yours?
+  if (tweet.author !== authUser.username) {
+    return Response.json(
+      { error: "You can only delete your own tweets" },
+      { status: 403 },
+    );
+  }
+
+  await tweet.deleteOne();
+  return Response.json({ message: "Tweet deleted successfully" });
 }

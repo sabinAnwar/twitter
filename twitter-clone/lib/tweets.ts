@@ -24,5 +24,7 @@ export async function readTweet(id: string): Promise<Tweet | null> {
     author: doc.author,
     upvotes: doc.upvotes,
     downvotes: doc.downvotes,
+    likedBy: doc.likedBy ?? [],
+    createdAt: doc.createdAt.toISOString(),
   };
 }

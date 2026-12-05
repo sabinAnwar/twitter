@@ -4,4 +4,7 @@ export interface Tweet {
   author: string;
   upvotes: number;
   downvotes: number;
+  likedBy: string[];
+  createdAt: string;
 }
+

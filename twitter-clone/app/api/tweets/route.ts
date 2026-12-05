@@ -1,26 +1,34 @@
 // app/api/tweets/route.ts
+import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { Tweet } from "@/models/Tweet";
 
-// GET /api/tweets  →  return all tweets, newest first
+// GET /api/tweets  →  public: all tweets, newest first
 export async function GET() {
   await makeSureDbIsReady();
-
-  const tweets = await Tweet.find({}).sort({ createdAt: -1 });
-  return Response.json(tweets);
+  try {
+    const tweets = await Tweet.find({}).sort({ createdAt: -1 });
+    return Response.json(tweets);
+  } catch {
+    return Response.json({ error: "Error fetching tweets" }, { status: 500 });
+  }
 }
 
-// POST /api/tweets  →  create a new tweet
+// POST /api/tweets  →  requires a login
 export async function POST(request: Request) {
-  await makeSureDbIsReady();
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  const body: { content?: string; author?: string } = await request.json();
+  await makeSureDbIsReady();
+  const body: { content?: unknown } = await request.json();
 
   try {
-    // We pick the fields ourselves, so nobody can sneak in e.g. upvotes: 9999
     const tweet = await Tweet.create({
-      content: body.content,
-      author: body.author,
+      content: typeof body.content === "string" ? body.content : undefined,
+      // The author comes from the verified token, NOT from the request body.
+      author: authUser.username,
     });
     return Response.json(tweet, { status: 201 });
   } catch (error) {

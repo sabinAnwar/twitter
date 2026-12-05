@@ -7,6 +7,7 @@ export interface ITweet {
   author: string;
   upvotes: number;
   downvotes: number;
+  likedBy: string[]; 
   createdAt: Date;
   updatedAt: Date;
 }
@@ -30,6 +31,11 @@ const TweetSchema = new Schema<ITweet>(
     downvotes: {
       type: Number,
       default: 0,
+    },
+    // Milestone 4: one like per user, and you can take it back
+    likedBy: {
+      type: [String],
+      default: [],
     },
   },
   { timestamps: true },
