@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import Header from "@/app/components/Header";
+import SideMenu from "@/app/components/SideMenu";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,14 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <Providers>
-          {/* Left menu + middle column. On phones the menu becomes a top bar. */}
-          <div className="mx-auto flex min-h-screen max-w-4xl flex-col md:flex-row">
-            <div className="md:w-60 md:shrink-0">
-              <Header />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col border-line bg-white md:border-x">
-              {children}
-            </div>
+          {/* Menu on the left, the page on the right. On phones the menu is a top bar. */}
+          <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
+            <SideMenu />
+            <div className="min-w-0 flex-1 px-4 pb-16 md:pl-2 md:pr-6">{children}</div>
           </div>
         </Providers>
       </body>
