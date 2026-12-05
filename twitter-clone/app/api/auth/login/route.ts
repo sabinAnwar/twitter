@@ -1,4 +1,3 @@
-// app/api/auth/login/route.ts
 import bcrypt from "bcryptjs";
 import { setAuthCookie } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";

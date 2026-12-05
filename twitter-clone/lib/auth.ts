@@ -1,4 +1,3 @@
-// lib/auth.ts
 // Cookie helpers for route handlers (and Server Components).
 import { cookies } from "next/headers";
 import {

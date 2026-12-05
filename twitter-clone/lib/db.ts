@@ -1,4 +1,3 @@
-// lib/db.ts
 import mongoose from "mongoose";
 import assert from "node:assert";
 
@@ -9,7 +8,6 @@ type MongooseCache = {
 
 // Tell TypeScript that we store a cache on the global object
 declare global {
-  // eslint-disable-next-line no-var
   var mongoose: MongooseCache | undefined;
 }
 

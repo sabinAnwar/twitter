@@ -1,4 +1,3 @@
-// lib/jwt.ts
 // Pure token helpers: no cookies, no Next.js imports, so the proxy can use them too.
 import jwt from "jsonwebtoken";
 import assert from "node:assert";

@@ -1,4 +1,3 @@
-// lib/format.ts
 // "now", "5m", "3h", "2d", or a date like "Nov 18" for older tweets
 export function timeAgo(isoDate: string): string {
   const seconds = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000);

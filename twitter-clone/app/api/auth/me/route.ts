@@ -1,4 +1,3 @@
-// app/api/auth/me/route.ts
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { User } from "@/models/User";
