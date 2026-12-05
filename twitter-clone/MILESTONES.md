@@ -72,8 +72,15 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Code on GitHub → `github.com/sabinAnwar/twitter`
 - Deployment steps (Vercel, environment variables, Atlas `0.0.0.0/0`) → `README.md`
 - Read-only file system handled → `app/api/hello/route.ts`
+- Build-time edge case → the home and tweet pages read MongoDB in Server Components, but only after `await connection()` inside `<Suspense>` (the `cacheComponents` way of `force-dynamic`), so `npm run build` never touches the database. Tested: the build passes with `MONGODB_URI` and `JWT_SECRET` empty.
+- Production basics → no `NEXT_PUBLIC_` variables; every API route that changes data checks the login itself; JWT cookie is `httpOnly` and `secure` in production; `npm audit`: 0 vulnerabilities.
+- Mallory's test → protected routes answer 401 without a cookie; no secrets in the frontend; no `.env` file has ever been committed (only `.env.local.example`).
 - Stretch: Docker → `next.config.ts` (`output: "standalone"`), `Dockerfile`, `.dockerignore`
-- ⏳ Still to do by you: import the repo on Vercel (Root Directory `twitter-clone`), add `MONGODB_URI` + a new `JWT_SECRET`, deploy, then register, tweet and like on the live URL
+- ⏳ Still to do by you (core):
+  1. Atlas: create a **new** database user for production with `readWrite` on this one database only; Network Access `0.0.0.0/0`.
+  2. Vercel: import the repo (Root Directory `twitter-clone`), add `MONGODB_URI` (with the new user) and a **new** `JWT_SECRET`, deploy, then register, tweet and like on the live URL.
+  3. Change a variable in Vercel, see that nothing changes, then redeploy.
+- ⏳ Optional stretch: a branch with its own preview URL; edit a tweet in Atlas and watch the live app change; static export of an M1 project to GitHub Pages; `docker build` + `docker run` locally.
 
 ## Extra features (beyond the milestones)
 
