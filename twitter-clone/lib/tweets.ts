@@ -2,7 +2,8 @@
 // (they run on the server, so they don't need to call our own API) and by API routes.
 import { isValidObjectId } from "mongoose";
 import { makeSureDbIsReady } from "@/lib/db";
-import { visibleTweets } from "@/lib/visibility";
+import { cacheDelete, cacheGet, cacheSet, redisEnabled } from "@/lib/redis";
+import { hideFaceImages, visibleTweets } from "@/lib/visibility";
 import { Comment as CommentModel } from "@/models/Comment";
 import { Tweet as TweetModel } from "@/models/Tweet";
 import type { Comment, Tweet } from "@/app/types/tweet";
@@ -61,15 +62,43 @@ async function commentCounts(): Promise<Map<string, number>> {
   return new Map(groups.map((g) => [g._id.toString(), g.count]));
 }
 
+// Redis key for the feed. Two versions, because with HIDE_FACE_IMAGES=false
+// the list contains more tweets than the public one.
+const FEED_KEY = `tweets:feed:${hideFaceImages ? "public" : "all"}`;
+const FEED_SECONDS = 60;
+
+// "HIT" = came from Redis, "MISS" = read from MongoDB (and stored in Redis),
+// "OFF" = no Redis configured
+export type CacheStatus = "HIT" | "MISS" | "OFF";
+
 // All tweets, newest first (server-side rendering of the home feed).
-// "-image.data" = leave out the image bytes, the list only needs the size.
-export async function readTweets(): Promise<Tweet[]> {
+// Asks Redis first; only on a miss does it read MongoDB.
+export async function readTweetsWithCacheStatus(): Promise<{ tweets: Tweet[]; cache: CacheStatus }> {
+  const cached = await cacheGet(FEED_KEY);
+  if (cached) {
+    return { tweets: JSON.parse(cached) as Tweet[], cache: "HIT" };
+  }
+
   await makeSureDbIsReady();
+  // "-image.data" = leave out the image bytes, the list only needs the size.
   const [docs, counts] = await Promise.all([
     TweetModel.find(visibleTweets).select("-image.data").sort({ createdAt: -1 }).lean(),
     commentCounts(),
   ]);
-  return docs.map((doc) => toTweet(doc, counts.get(doc._id.toString()) ?? 0));
+  const tweets = docs.map((doc) => toTweet(doc, counts.get(doc._id.toString()) ?? 0));
+
+  await cacheSet(FEED_KEY, JSON.stringify(tweets), FEED_SECONDS);
+  return { tweets, cache: redisEnabled ? "MISS" : "OFF" };
+}
+
+export async function readTweets(): Promise<Tweet[]> {
+  return (await readTweetsWithCacheStatus()).tweets;
+}
+
+// Call this after anything that changes the feed (new tweet, delete, like,
+// dislike, comment), otherwise the change is invisible for up to 60 seconds.
+export async function clearFeedCache(): Promise<void> {
+  await cacheDelete("tweets:feed:public", "tweets:feed:all");
 }
 
 // Find one tweet by its MongoDB _id, or null if it doesn't exist

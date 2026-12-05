@@ -2,7 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { visibleTweets } from "@/lib/visibility";
-import { readComments, toComment } from "@/lib/tweets";
+import { clearFeedCache, readComments, toComment } from "@/lib/tweets";
 import { Comment } from "@/models/Comment";
 import { Tweet } from "@/models/Tweet";
 
@@ -46,6 +46,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       author: authUser.username, // from the token, never from the body
       content,
     });
+    await clearFeedCache(); // the comment count changed
     return Response.json(toComment(comment), { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error creating comment";

@@ -3,6 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { EXPLORE_TAG } from "@/lib/explore";
 import { makeSureDbIsReady } from "@/lib/db";
+import { clearFeedCache } from "@/lib/tweets";
 import { visibleTweets } from "@/lib/visibility";
 import { Comment } from "@/models/Comment";
 import { Tweet } from "@/models/Tweet";
@@ -94,5 +95,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   await tweet.deleteOne();
   await Comment.deleteMany({ tweetId: tweet._id }); // its comments go too
   revalidateTag(EXPLORE_TAG, "max");
+  await clearFeedCache();
   return Response.json({ message: "Tweet deleted successfully" });
 }

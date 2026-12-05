@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { clearFeedCache } from "@/lib/tweets";
 import { Comment } from "@/models/Comment";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -27,5 +28,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   }
 
   await comment.deleteOne();
+  await clearFeedCache();
   return Response.json({ message: "Comment deleted" });
 }

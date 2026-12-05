@@ -2,6 +2,7 @@
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { clearFeedCache } from "@/lib/tweets";
 import { visibleTweets } from "@/lib/visibility";
 import { Tweet } from "@/models/Tweet";
 
@@ -37,6 +38,7 @@ export async function reactToTweet(id: string, kind: ReactionKind) {
   if (!tweet) {
     return Response.json({ error: "Tweet not found" }, { status: 404 });
   }
+  await clearFeedCache(); // like counts in the cached feed are now outdated
 
   return Response.json({
     liked: tweet.likedBy.includes(me),

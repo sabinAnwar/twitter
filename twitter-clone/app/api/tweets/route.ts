@@ -2,16 +2,18 @@ import { revalidateTag } from "next/cache";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { EXPLORE_TAG } from "@/lib/explore";
-import { readTweets, toTweet } from "@/lib/tweets";
+import { clearFeedCache, readTweetsWithCacheStatus, toTweet } from "@/lib/tweets";
 import { Tweet } from "@/models/Tweet";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB (the browser shrinks images before uploading)
 
-// GET /api/tweets  →  public: all tweets, newest first (without image bytes)
+// GET /api/tweets  →  public: all tweets, newest first (without image bytes).
+// The X-Cache header shows whether the answer came from Redis (HIT) or MongoDB (MISS).
 export async function GET() {
   try {
-    return Response.json(await readTweets());
+    const { tweets, cache } = await readTweetsWithCacheStatus();
+    return Response.json(tweets, { headers: { "X-Cache": cache } });
   } catch {
     return Response.json({ error: "Error fetching tweets" }, { status: 500 });
   }
@@ -82,6 +84,7 @@ export async function POST(request: Request) {
         : undefined,
     });
     revalidateTag(EXPLORE_TAG, "max"); // the Explore page re-builds on its next visit
+    await clearFeedCache(); // and Redis forgets the old feed
     return Response.json(toTweet(tweet), { status: 201 });
   } catch (error) {
     // e.g. content too long → Mongoose validation error
