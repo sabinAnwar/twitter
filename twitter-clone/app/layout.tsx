@@ -25,10 +25,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full">
         <Providers>
-          <Header />
-          {children}
+          {/* Left menu + middle column. On phones the menu becomes a top bar. */}
+          <div className="mx-auto flex min-h-screen max-w-4xl flex-col md:flex-row">
+            <div className="md:w-60 md:shrink-0">
+              <Header />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col border-line bg-white md:border-x">
+              {children}
+            </div>
+          </div>
         </Providers>
       </body>
     </html>

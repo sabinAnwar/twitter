@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLikes } from "@/context/LikesContext";
+import Avatar from "@/app/components/Avatar";
+import PageTitle from "@/app/components/PageTitle";
 import TweetCard from "@/app/components/TweetCard";
 import type { Tweet } from "@/app/types/tweet";
 
@@ -46,29 +48,41 @@ export default function ProfilePage() {
   }
 
   if (loading || !user) {
-    return <p className="mx-auto max-w-xl px-4 py-8 text-neutral-500">Loading…</p>;
+    return <p className="px-4 py-10 text-center text-gray-500">Loading…</p>;
   }
 
   const likesReceived = tweets.reduce((sum, t) => sum + (t.likedBy?.length ?? 0), 0);
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-8">
-      <h1 className="text-2xl font-bold">@{user.username}</h1>
-      <p className="mt-1 text-sm text-neutral-600">
-        {tweets.length} tweets · {likesReceived} likes received · {likedTweetIds.length}{" "}
-        tweets liked
-      </p>
+    <main>
+      <PageTitle title={user.username} backHref="/" />
 
-      <h2 className="mt-8 border-b border-rule pb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">
-        Your tweets
-      </h2>
+      <div className="h-28 bg-[#cfdff2]" />
+      <div className="border-b border-line px-4 pb-4">
+        <div className="-mt-10 w-fit rounded-full border-4 border-white">
+          <Avatar username={user.username} size={80} />
+        </div>
+        <h2 className="mt-2 text-xl font-bold">{user.username}</h2>
+        <p className="text-gray-500">@{user.username}</p>
+        <p className="mt-3 flex gap-5 text-sm text-gray-600">
+          <span>
+            <strong className="text-gray-900">{tweets.length}</strong> Tweets
+          </span>
+          <span>
+            <strong className="text-gray-900">{likesReceived}</strong> Likes received
+          </span>
+          <span>
+            <strong className="text-gray-900">{likedTweetIds.length}</strong> Liked
+          </span>
+        </p>
+      </div>
 
       {tweetsLoading ? (
-        <p className="py-8 text-neutral-500">Loading tweets…</p>
+        <p className="px-4 py-10 text-center text-gray-500">Loading tweets…</p>
       ) : tweets.length === 0 ? (
-        <p className="py-8 text-neutral-500">
-          Nothing here yet.{" "}
-          <Link href="/" className="text-accent underline">
+        <p className="px-4 py-10 text-center text-gray-500">
+          You haven&apos;t posted anything yet.{" "}
+          <Link href="/#compose" className="text-accent hover:underline">
             Write your first tweet
           </Link>
         </p>

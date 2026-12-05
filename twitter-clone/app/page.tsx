@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ComposeTweet from "@/app/components/ComposeTweet";
+import PageTitle from "@/app/components/PageTitle";
 import TweetCard from "@/app/components/TweetCard";
 import { useAuth } from "@/context/AuthContext";
 import type { Tweet } from "@/app/types/tweet";
@@ -88,31 +89,35 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-8">
+    <main>
+      <PageTitle title="Home" />
+
       {user ? (
-        <ComposeTweet onSubmit={handleCreate} />
+        <ComposeTweet username={user.username} onSubmit={handleCreate} />
       ) : (
         !authLoading && (
-          <p className="border-b border-rule pb-5 text-neutral-600">
-            A small place to share short thoughts.{" "}
-            <Link href="/login?mode=register" className="text-accent underline">
-              Sign up
-            </Link>{" "}
-            or{" "}
-            <Link href="/login" className="text-accent underline">
-              log in
-            </Link>{" "}
-            to post.
-          </p>
+          <div className="border-b border-line px-4 py-4">
+            <p className="font-semibold">Welcome to Let&apos;s Tweet</p>
+            <p className="mt-0.5 text-sm text-gray-600">
+              <Link href="/login?mode=register" className="text-accent hover:underline">
+                Sign up
+              </Link>{" "}
+              or{" "}
+              <Link href="/login" className="text-accent hover:underline">
+                log in
+              </Link>{" "}
+              to post, like and vote.
+            </p>
+          </div>
         )
       )}
 
       {loading ? (
-        <p className="py-8 text-neutral-500">Loading tweets…</p>
+        <p className="px-4 py-10 text-center text-gray-500">Loading tweets…</p>
       ) : error ? (
-        <p className="py-8 text-red-600">{error}</p>
+        <p className="px-4 py-10 text-center text-red-600">{error}</p>
       ) : tweets.length === 0 ? (
-        <p className="py-8 text-neutral-500">No tweets yet. Be the first one!</p>
+        <p className="px-4 py-10 text-center text-gray-500">No tweets yet. Be the first one!</p>
       ) : (
         tweets.map((tweet) => (
           <TweetCard

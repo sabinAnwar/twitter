@@ -36,11 +36,11 @@ function LoginForm() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded-sm border border-neutral-300 bg-white px-3 py-2 focus:border-ink focus:outline-none";
+    "mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20";
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{mode === "login" ? "Log in" : "Sign up"}</h1>
+      <h1 className="text-2xl font-bold">{mode === "login" ? "Log in to Let's Tweet" : "Create your account"}</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block text-sm">
@@ -58,7 +58,7 @@ function LoginForm() {
         <label className="block text-sm">
           Password
           {mode === "register" && (
-            <span className="text-neutral-500"> (at least 8 characters)</span>
+            <span className="text-gray-500"> (at least 8 characters)</span>
           )}
           <input
             type="password"
@@ -80,13 +80,13 @@ function LoginForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-sm bg-ink px-5 py-2 font-medium text-white hover:bg-black disabled:opacity-40"
+          className="w-full rounded-full bg-accent py-2.5 font-semibold text-white hover:bg-accent-dark disabled:opacity-50"
         >
           {submitting ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
         </button>
       </form>
 
-      <p className="mt-8 text-sm text-neutral-600">
+      <p className="mt-8 text-center text-sm text-gray-600">
         {mode === "login" ? "No account yet? " : "Already have an account? "}
         <button
           type="button"
@@ -94,7 +94,7 @@ function LoginForm() {
             setMode(mode === "login" ? "register" : "login");
             setError("");
           }}
-          className="text-accent underline"
+          className="font-semibold text-accent hover:underline"
         >
           {mode === "login" ? "Sign up" : "Log in"}
         </button>
@@ -106,8 +106,8 @@ function LoginForm() {
 export default function LoginPage() {
   // useSearchParams needs a Suspense boundary around it
   return (
-    <main className="mx-auto w-full max-w-sm px-4 py-12">
-      <Suspense fallback={<p className="text-neutral-500">Loading…</p>}>
+    <main className="mx-auto w-full max-w-sm px-6 py-12">
+      <Suspense fallback={<p className="text-gray-500">Loading…</p>}>
         <LoginForm />
       </Suspense>
     </main>

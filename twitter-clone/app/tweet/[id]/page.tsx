@@ -1,8 +1,8 @@
 // app/tweet/[id]/page.tsx
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import PageTitle from "@/app/components/PageTitle";
 import TweetCard from "@/app/components/TweetCard";
 import { readTweet } from "@/lib/tweets";
 
@@ -23,7 +23,7 @@ async function TweetContent({ params }: TweetDetailProps) {
   return (
     <>
       <TweetCard tweet={tweet} large />
-      <p className="pt-3 text-sm text-neutral-500">
+      <p className="border-b border-line px-4 py-3 text-sm text-gray-500">
         Posted on{" "}
         {new Date(tweet.createdAt).toLocaleString("en-US", {
           dateStyle: "long",
@@ -36,11 +36,9 @@ async function TweetContent({ params }: TweetDetailProps) {
 
 export default function TweetDetail({ params }: TweetDetailProps) {
   return (
-    <main className="mx-auto w-full max-w-xl px-4 py-8">
-      <Link href="/" className="text-sm text-neutral-500 hover:underline">
-        ← Back to feed
-      </Link>
-      <Suspense fallback={<p className="py-8 text-neutral-500">Loading tweet…</p>}>
+    <main>
+      <PageTitle title="Tweet" backHref="/" />
+      <Suspense fallback={<p className="px-4 py-10 text-center text-gray-500">Loading tweet…</p>}>
         <TweetContent params={params} />
       </Suspense>
     </main>
