@@ -17,7 +17,12 @@ export async function POST(request: Request) {
   }
 
   await makeSureDbIsReady();
-  const user = await User.findOne({ username: username.trim() });
+  const name = username.trim();
+  // Exact match first; otherwise ignore upper/lower case ("sabin" finds "Sabin").
+  // collation strength 2 = compare letters without caring about case.
+  const user =
+    (await User.findOne({ username: name })) ??
+    (await User.findOne({ username: name }).collation({ locale: "en", strength: 2 }));
 
   // Same answer whether the user does not exist or the password is wrong,
   // so nobody can use this route to find out which usernames are taken.

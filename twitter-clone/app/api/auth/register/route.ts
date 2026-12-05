@@ -28,7 +28,11 @@ export async function POST(request: Request) {
   await makeSureDbIsReady();
   // Check first, so we answer 409 even if the unique index wasn't built yet.
   // (The unique index + the 11000 check below still catch two requests at once.)
-  if (await User.exists({ username: username.trim() })) {
+  // The collation makes "Sabin" and "sabin" count as the same name.
+  const taken = await User.findOne({ username: username.trim() })
+    .collation({ locale: "en", strength: 2 })
+    .select("_id");
+  if (taken) {
     return Response.json({ error: "Username already taken" }, { status: 409 });
   }
 
