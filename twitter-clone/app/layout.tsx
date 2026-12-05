@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Twitter Clone",
-  description: "ReDI Fullstack Bootcamp Twitter clone",
+  title: "Let's Tweet",
+  description: "Share your thoughts. Explore trending tweets. Connect with the world.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
