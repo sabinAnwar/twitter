@@ -15,8 +15,9 @@ function subscribe(onChange: () => void) {
 
 const isDark = () => document.documentElement.classList.contains("dark");
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
+  const label = dark ? "Light mode" : "Dark mode";
 
   function toggle() {
     const next = !dark;
@@ -28,6 +29,24 @@ export default function ThemeToggle() {
     }
   }
 
+  const icon = dark ? <SunIcon width={18} height={18} /> : <MoonIcon width={18} height={18} />;
+
+  // compact: just a round icon button (used in the menu's bottom row)
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={dark}
+        aria-label={label}
+        title={label}
+        className="rounded-xl p-2 text-navy/70 transition hover:bg-accent-soft hover:text-accent active:scale-90"
+      >
+        {icon}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
@@ -35,8 +54,8 @@ export default function ThemeToggle() {
       aria-pressed={dark}
       className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-sm font-medium text-navy/80 transition-colors hover:bg-surface/70 active:scale-95"
     >
-      {dark ? <SunIcon width={20} height={20} /> : <MoonIcon width={20} height={20} />}
-      {dark ? "Light mode" : "Dark mode"}
+      {icon}
+      {label}
     </button>
   );
 }
