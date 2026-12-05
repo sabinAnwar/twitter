@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
+import { EXPLORE_TAG } from "@/lib/explore";
 import { makeSureDbIsReady } from "@/lib/db";
 import { visibleTweets } from "@/lib/visibility";
 import { Comment } from "@/models/Comment";
@@ -91,5 +93,6 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
   await tweet.deleteOne();
   await Comment.deleteMany({ tweetId: tweet._id }); // its comments go too
+  revalidateTag(EXPLORE_TAG, "max");
   return Response.json({ message: "Tweet deleted successfully" });
 }

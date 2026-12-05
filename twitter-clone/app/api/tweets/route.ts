@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { EXPLORE_TAG } from "@/lib/explore";
 import { readTweets, toTweet } from "@/lib/tweets";
 import { Tweet } from "@/models/Tweet";
 
@@ -79,6 +81,7 @@ export async function POST(request: Request) {
           }
         : undefined,
     });
+    revalidateTag(EXPLORE_TAG, "max"); // the Explore page re-builds on its next visit
     return Response.json(toTweet(tweet), { status: 201 });
   } catch (error) {
     // e.g. content too long → Mongoose validation error
