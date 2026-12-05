@@ -10,6 +10,7 @@ import Avatar from "@/app/components/Avatar";
 import { TrashIcon } from "@/app/components/Icons";
 import { timeAgo } from "@/lib/format";
 import type { Comment } from "@/app/types/tweet";
+import Button from "@/app/components/Button";
 
 const MAX_LENGTH = 280;
 
@@ -76,7 +77,7 @@ export default function Comments({
 
       {/* Write a comment */}
       {user ? (
-        <form onSubmit={handleSubmit} className="flex gap-3 border-y border-line bg-[#f8fbff] px-6 py-4">
+        <form onSubmit={handleSubmit} className="flex gap-3 border-y border-line bg-surface-2 px-6 py-4">
           <Avatar username={user.username} size={40} />
           <div className="min-w-0 flex-1">
             <label htmlFor="comment-text" className="sr-only">
@@ -93,7 +94,7 @@ export default function Comments({
               }}
               placeholder="Write a comment…"
               rows={2}
-              className="w-full resize-none rounded-xl border border-line bg-white px-3 py-2 text-navy placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
+              className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-navy placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15"
             />
             {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
             <div className="mt-2 flex items-center justify-end gap-3">
@@ -102,19 +103,19 @@ export default function Comments({
                   {remaining}
                 </span>
               )}
-              <button
+              <Button
                 type="submit"
                 disabled={!canSend}
-                className="rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-50"
+                size="sm"
               >
                 {sending ? "Sending…" : "Comment"}
-              </button>
+              </Button>
             </div>
           </div>
         </form>
       ) : (
         !loading && (
-          <p className="border-y border-line bg-[#f8fbff] px-6 py-4 text-sm text-muted">
+          <p className="border-y border-line bg-surface-2 px-6 py-4 text-sm text-muted">
             <Link href="/login" className="font-semibold text-accent hover:underline">
               Log in
             </Link>{" "}
@@ -146,14 +147,14 @@ export default function Comments({
                         onClick={() => handleDelete(comment._id)}
                         aria-label="Delete comment"
                         title="Delete"
-                        className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
+                        className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600"
                       >
                         <TrashIcon width={15} height={15} />
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="mt-0.5 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-[#1c2a3a]">
+                <p className="mt-0.5 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-ink">
                   {comment.content}
                 </p>
               </div>

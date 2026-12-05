@@ -3,6 +3,7 @@
 import { Suspense, useState, type SubmitEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import Button from "@/app/components/Button";
 
 type Mode = "login" | "register";
 
@@ -38,7 +39,7 @@ function LoginForm({ initialMode }: { initialMode: Mode }) {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-line bg-white px-4 py-3.5 text-navy placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
+    "w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-navy placeholder:text-muted/80 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15";
 
   function switchTo(next: Mode) {
     setMode(next);
@@ -100,13 +101,14 @@ function LoginForm({ initialMode }: { initialMode: Mode }) {
           </p>
         )}
 
-        <button
+        <Button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-accent py-3.5 text-lg font-semibold text-white shadow-lg shadow-accent/20 hover:bg-accent-dark disabled:opacity-50"
+          size="lg"
+          className="shadow-lg shadow-accent/20"
         >
           {submitting ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-8 flex items-center justify-between text-muted">

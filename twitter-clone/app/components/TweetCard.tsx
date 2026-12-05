@@ -45,7 +45,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
   }
 
   const action =
-    "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted transition-colors";
+    "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted transition active:scale-110";
 
   const picture = tweet.image && (
     <Image
@@ -62,7 +62,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
     <article
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`flex gap-4 transition-colors hover:bg-[#f8fbff] ${large ? "p-6" : "px-6 py-5"}`}
+      className={`flex gap-4 transition-colors hover:bg-surface-2 ${large ? "p-6" : "px-6 py-5"}`}
     >
       <Avatar username={tweet.author} size={large ? 56 : 48} playing={hovered} />
 
@@ -89,7 +89,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
                 onClick={() => onDelete(tweet._id)}
                 aria-label="Delete tweet"
                 title="Delete"
-                className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
+                className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600"
               >
                 <TrashIcon width={16} height={16} />
               </button>
@@ -100,7 +100,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
         {tweet.content && (
           <Link
             href={href}
-            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-[#1c2a3a] ${
+            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-ink ${
               large ? "text-2xl leading-snug" : "text-[15.5px] leading-relaxed"
             }`}
           >
@@ -135,16 +135,20 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
             title={liked ? "Remove like" : "Like"}
             className={`${action} ${liked ? "text-accent" : "hover:bg-accent-soft hover:text-accent"}`}
           >
-            <ThumbUpIcon filled={liked} />
+            <span key={String(liked)} className={liked ? "animate-pop" : ""}>
+              <ThumbUpIcon filled={liked} />
+            </span>
             {likeCount}
           </button>
           <button
             onClick={() => requireLogin(() => toggleDislike(tweet._id))}
             aria-pressed={disliked}
             title={disliked ? "Remove dislike" : "Dislike"}
-            className={`${action} ${disliked ? "text-rose-600" : "hover:bg-rose-50 hover:text-rose-600"}`}
+            className={`${action} ${disliked ? "text-rose-600" : "hover:bg-rose-500/10 hover:text-rose-600"}`}
           >
-            <ThumbDownIcon filled={disliked} />
+            <span key={String(disliked)} className={disliked ? "animate-pop" : ""}>
+              <ThumbDownIcon filled={disliked} />
+            </span>
             {dislikeCount}
           </button>
         </div>

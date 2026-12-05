@@ -5,6 +5,7 @@ import Image from "next/image";
 import Avatar from "@/app/components/Avatar";
 import { CloseIcon, ImageIcon } from "@/app/components/Icons";
 import { prepareImage, type PreparedImage } from "@/lib/image";
+import Button from "@/app/components/Button";
 
 const MAX_LENGTH = 280;
 
@@ -94,7 +95,7 @@ export default function ComposeTweet({
               type="button"
               onClick={removeImage}
               aria-label="Remove image"
-              className="absolute right-2 top-2 rounded-full bg-navy/75 p-1.5 text-white hover:bg-navy"
+              className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
             >
               <CloseIcon />
             </button>
@@ -142,13 +143,13 @@ export default function ComposeTweet({
                 {remaining}
               </span>
             )}
-            <button
+            <Button
               type="submit"
               disabled={!canSend}
-              className="rounded-xl bg-accent px-6 py-2 font-semibold text-white shadow-sm hover:bg-accent-dark disabled:opacity-50"
+              size="md"
             >
               {sending ? "Posting…" : "Tweet"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

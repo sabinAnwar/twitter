@@ -5,6 +5,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Button from "@/app/components/Button";
 
 export default function ErrorPage({
   error,
@@ -25,12 +26,7 @@ export default function ErrorPage({
           We couldn&apos;t load this page. Please try again in a moment.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <button
-            onClick={reset}
-            className="rounded-xl bg-accent px-5 py-2.5 font-semibold text-white hover:bg-accent-dark"
-          >
-            Try again
-          </button>
+          <Button onClick={reset}>Try again</Button>
           <Link
             href="/"
             className="rounded-xl border border-line px-5 py-2.5 font-semibold text-navy hover:bg-accent-soft"
