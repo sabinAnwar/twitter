@@ -1,4 +1,4 @@
-// The menu on the left: a floating "glass" card with Home, Explore, Profile and
+// The menu on the left: a clean, solid card with Home, Explore, Profile and
 // a Post button, plus dark mode and your account at the bottom.
 // On phones it becomes a small top bar with a slide-in menu.
 "use client";
@@ -45,11 +45,11 @@ function MenuLinkView({ href, label, icon, active, onClick }: MenuLinkProps & { 
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[16px] transition-all ${
         active
-          ? "bg-surface font-semibold text-navy shadow-sm ring-1 ring-line"
-          : "text-navy/70 hover:translate-x-0.5 hover:bg-surface/70 hover:text-navy"
+          ? "bg-accent-soft font-semibold text-accent"
+          : "text-navy/70 hover:bg-page hover:text-navy"
       }`}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft/70">
+      <span className="flex h-9 w-9 items-center justify-center">
         {icon(hovered)}
       </span>
       {label}
@@ -59,17 +59,13 @@ function MenuLinkView({ href, label, icon, active, onClick }: MenuLinkProps & { 
   );
 }
 
-// The glass card itself (used on desktop and inside the phone menu)
+// The card itself (used on desktop and inside the phone menu)
 function MenuCard({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const { user, loading, logout } = useAuth();
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/70 bg-surface/55 p-4 shadow-[0_10px_40px_-12px_rgba(15,42,74,0.25)] backdrop-blur-xl dark:border-white/10">
-      {/* soft coloured light behind the glass */}
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-fuchsia-400/15 blur-3xl" />
-
-      <div className="relative flex h-full flex-col">
+    <div className="flex h-full flex-col rounded-3xl border border-line bg-surface p-4 shadow-sm">
+      <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-2 pt-1">
           <Link href="/" onClick={onNavigate} className="text-2xl font-bold tracking-tight text-accent">
             Let&apos;s Tweet
@@ -111,7 +107,7 @@ function MenuCard({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: 
         <Link
           href={user || loading ? "/#compose" : "/login?mode=register"}
           onClick={onNavigate}
-          className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-accent to-[#6d5cff] py-3 font-semibold text-white shadow-lg shadow-accent/30 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-95"
+          className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-accent py-3 font-semibold text-white transition hover:bg-accent-dark active:scale-95"
         >
           <AnimatedEmoji code="270d_fe0f" size={22} />
           Post a Tweet
@@ -146,7 +142,7 @@ function MenuCard({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: 
               <Link
                 href="/login"
                 onClick={onNavigate}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface py-2 text-sm font-semibold text-navy shadow-sm ring-1 ring-line transition hover:bg-accent-soft"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2 text-sm font-semibold text-navy transition hover:bg-accent-soft"
               >
                 <AnimatedEmoji code="1f512" size={18} />
                 Log in
@@ -194,7 +190,7 @@ export default function SideMenu() {
       </aside>
 
       {/* Phones: small top bar + slide-in menu */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/80 px-4 backdrop-blur-xl md:hidden">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 md:hidden">
         <Link href="/" className="text-xl font-bold tracking-tight text-accent">
           Let&apos;s Tweet
         </Link>
@@ -210,7 +206,7 @@ export default function SideMenu() {
 
       {open && (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+          <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/40" />
           <div className="absolute inset-y-0 left-0 w-76 max-w-[85vw] p-3">
             <MenuCard onNavigate={() => setOpen(false)} onClose={() => setOpen(false)} />
           </div>
