@@ -1,124 +1,151 @@
-// app/components/TweetCard.tsx
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLikes } from "@/context/LikesContext";
 import Avatar from "@/app/components/Avatar";
+import { CommentIcon, ThumbDownIcon, ThumbUpIcon, TrashIcon } from "@/app/components/Icons";
 import { timeAgo } from "@/lib/format";
 import type { Tweet } from "@/app/types/tweet";
 
 interface TweetCardProps {
   tweet: Tweet;
-  // Optional: the feed passes these, the single-tweet page doesn't
-  onVote?: (id: string, type: "up" | "down") => void;
-  onDelete?: (id: string) => void;
+  onDelete?: (id: string) => void; // only passed where deleting makes sense
   large?: boolean; // bigger text on the single-tweet page
 }
 
-export default function TweetCard({ tweet, onVote, onDelete, large }: TweetCardProps) {
+export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
   const { user } = useAuth();
-  const { likedTweetIds, toggleLike } = useLikes();
+  const { likedTweetIds, dislikedTweetIds, toggleLike, toggleDislike } = useLikes();
   const router = useRouter();
+  const [hovered, setHovered] = useState(false); // the avatar animates while hovered
 
   const liked = likedTweetIds.includes(tweet._id);
+  const disliked = dislikedTweetIds.includes(tweet._id);
 
-  // Everyone else's likes come from the server data, yours comes from Context.
-  // That way the number changes the moment you click, before the server answered.
-  const othersCount = (tweet.likedBy ?? []).filter(
-    (name) => name !== user?.username,
-  ).length;
-  const likeCount = othersCount + (liked ? 1 : 0);
+  // Everyone else's reactions come from the server data, yours comes from Context.
+  // That way the numbers change the moment you click, before the server answered.
+  const others = (names: string[] = []) => names.filter((n) => n !== user?.username).length;
+  const likeCount = others(tweet.likedBy) + (liked ? 1 : 0);
+  const dislikeCount = others(tweet.dislikedBy) + (disliked ? 1 : 0);
 
   const isMine = user?.username === tweet.author;
+  const href = `/tweet/${tweet._id}`;
+  const imageUrl = `/api/tweets/${tweet._id}/image`;
 
-  function handleLike() {
+  function requireLogin(action: () => void) {
     if (!user) {
       router.push("/login"); // friendly UX only. The API checks again!
       return;
     }
-    toggleLike(tweet._id);
+    action();
   }
 
-  function handleVote(type: "up" | "down") {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-    onVote?.(tweet._id, type);
-  }
+  const action =
+    "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted transition-colors";
 
-  const action = "flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-gray-500";
+  const picture = tweet.image && (
+    <Image
+      src={imageUrl}
+      alt={`Image posted by ${tweet.author}`}
+      width={tweet.image.width}
+      height={tweet.image.height}
+      unoptimized // it already comes small from our own API
+      className={`h-auto w-full bg-accent-soft ${large ? "" : "max-h-[30rem] object-cover"}`}
+    />
+  );
 
   return (
-    <article className="flex gap-3 border-b border-line px-4 py-3 hover:bg-gray-50/80">
-      <Avatar username={tweet.author} />
+    <article
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={`flex gap-4 transition-colors hover:bg-[#f8fbff] ${large ? "p-6" : "px-6 py-5"}`}
+    >
+      <Avatar username={tweet.author} size={large ? 56 : 48} playing={hovered} />
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 truncate text-[15px]">
-            <span className="font-bold">{tweet.author}</span>{" "}
-            <span className="text-gray-500">@{tweet.author}</span>
-            <span className="text-gray-400"> · </span>
+        <div className="flex items-start justify-between gap-2">
+          <div className={`min-w-0 ${large ? "" : "flex flex-wrap items-baseline gap-x-2"}`}>
+            <p className={`truncate font-semibold text-navy ${large ? "text-lg" : ""}`}>{tweet.author}</p>
+            <p className="truncate text-sm text-muted">@{tweet.author}</p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
             <time
               dateTime={tweet.createdAt}
               title={new Date(tweet.createdAt).toLocaleString()}
-              className="text-gray-500"
+              className="text-sm text-muted"
               suppressHydrationWarning
             >
               {timeAgo(tweet.createdAt)}
             </time>
-          </p>
-
-          {/* Client-side: only show it on your own tweets.
-              The API still checks ownership and answers 403 otherwise. */}
-          {isMine && onDelete && (
-            <button
-              onClick={() => onDelete(tweet._id)}
-              className="shrink-0 rounded px-2 py-0.5 text-xs text-gray-400 hover:bg-red-50 hover:text-red-600"
-            >
-              Delete
-            </button>
-          )}
+            {/* Client-side: only show it on your own tweets.
+                The API still checks ownership and answers 403 otherwise. */}
+            {isMine && onDelete && (
+              <button
+                onClick={() => onDelete(tweet._id)}
+                aria-label="Delete tweet"
+                title="Delete"
+                className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
+              >
+                <TrashIcon width={16} height={16} />
+              </button>
+            )}
+          </div>
         </div>
 
-        <Link
-          href={`/tweet/${tweet._id}`}
-          className={`mt-0.5 block whitespace-pre-wrap wrap-break-word ${
-            large ? "text-xl leading-snug" : "text-[15px] leading-normal"
-          }`}
-        >
-          {tweet.content}
-        </Link>
-
-        <div className="-ml-2 mt-2 flex items-center gap-8">
-          <button
-            onClick={handleLike}
-            aria-pressed={liked}
-            title={liked ? "Unlike" : "Like"}
-            className={`${action} ${liked ? "text-rose-600" : "hover:bg-rose-50 hover:text-rose-600"}`}
+        {tweet.content && (
+          <Link
+            href={href}
+            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-[#1c2a3a] ${
+              large ? "text-2xl leading-snug" : "text-[15.5px] leading-relaxed"
+            }`}
           >
-            <span className="text-base leading-none">{liked ? "♥" : "♡"}</span>
+            {tweet.content}
+          </Link>
+        )}
+
+        {picture &&
+          (large ? (
+            // On the tweet page: open the full picture in a new tab
+            <a href={imageUrl} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-line">
+              {picture}
+            </a>
+          ) : (
+            <Link href={href} className="mt-3 block overflow-hidden rounded-xl border border-line">
+              {picture}
+            </Link>
+          ))}
+
+        <div className="-ml-2 mt-3 flex items-center gap-4 sm:gap-6">
+          <Link
+            href={`${href}#comments`}
+            title="Comments"
+            className={`${action} hover:bg-accent-soft hover:text-accent`}
+          >
+            <CommentIcon />
+            {tweet.commentCount}
+          </Link>
+          <button
+            onClick={() => requireLogin(() => toggleLike(tweet._id))}
+            aria-pressed={liked}
+            title={liked ? "Remove like" : "Like"}
+            className={`${action} ${liked ? "text-accent" : "hover:bg-accent-soft hover:text-accent"}`}
+          >
+            <ThumbUpIcon filled={liked} />
             {likeCount}
           </button>
           <button
-            onClick={() => handleVote("up")}
-            disabled={!onVote}
-            title="Upvote"
-            className={`${action} enabled:hover:bg-green-50 enabled:hover:text-green-700`}
+            onClick={() => requireLogin(() => toggleDislike(tweet._id))}
+            aria-pressed={disliked}
+            title={disliked ? "Remove dislike" : "Dislike"}
+            className={`${action} ${disliked ? "text-rose-600" : "hover:bg-rose-50 hover:text-rose-600"}`}
           >
-            <span className="text-xs">▲</span>
-            {tweet.upvotes}
-          </button>
-          <button
-            onClick={() => handleVote("down")}
-            disabled={!onVote}
-            title="Downvote"
-            className={`${action} enabled:hover:bg-orange-50 enabled:hover:text-orange-700`}
-          >
-            <span className="text-xs">▼</span>
-            {tweet.downvotes}
+            <ThumbDownIcon filled={disliked} />
+            {dislikeCount}
           </button>
         </div>
       </div>

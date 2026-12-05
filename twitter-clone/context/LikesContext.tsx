@@ -1,4 +1,4 @@
-// context/LikesContext.tsx
+// Which tweets the logged-in user liked or disliked, shared across the whole app.
 "use client";
 
 import {
@@ -10,9 +10,13 @@ import {
 } from "react";
 import { useAuth } from "@/context/AuthContext";
 
+type Reaction = "like" | "dislike" | null;
+
 type LikesContextValue = {
   likedTweetIds: string[];
+  dislikedTweetIds: string[];
   toggleLike: (tweetId: string) => Promise<void>;
+  toggleDislike: (tweetId: string) => Promise<void>;
 };
 
 const LikesContext = createContext<LikesContextValue | null>(null);
@@ -20,50 +24,64 @@ const LikesContext = createContext<LikesContextValue | null>(null);
 export function LikesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [likedIds, setLikedIds] = useState<string[]>([]);
+  const [dislikedIds, setDislikedIds] = useState<string[]>([]);
 
-  // Load this user's likes from the server whenever the user changes
+  // Load this user's likes and dislikes from the server whenever the user changes
   useEffect(() => {
     if (!user) return;
 
-    async function loadLikes() {
+    async function loadReactions() {
       const res = await fetch("/api/likes");
       if (res.ok) {
-        const data: { likedTweetIds: string[] } = await res.json();
+        const data: { likedTweetIds: string[]; dislikedTweetIds: string[] } = await res.json();
         setLikedIds(data.likedTweetIds);
+        setDislikedIds(data.dislikedTweetIds ?? []);
       }
     }
-    loadLikes();
+    loadReactions();
   }, [user]);
 
   // Logged out? Then nothing is liked, whatever is left in state.
   const likedTweetIds = user ? likedIds : [];
+  const dislikedTweetIds = user ? dislikedIds : [];
 
-  function setLiked(tweetId: string, liked: boolean) {
-    setLikedIds((previous) => {
-      const without = previous.filter((id) => id !== tweetId);
-      return liked ? [...without, tweetId] : without;
-    });
+  function reactionOf(tweetId: string): Reaction {
+    if (likedTweetIds.includes(tweetId)) return "like";
+    if (dislikedTweetIds.includes(tweetId)) return "dislike";
+    return null;
   }
 
-  async function toggleLike(tweetId: string) {
-    const wasLiked = likedTweetIds.includes(tweetId);
+  // Put the tweet in the right list (or in none)
+  function setReaction(tweetId: string, reaction: Reaction) {
+    const without = (ids: string[]) => ids.filter((id) => id !== tweetId);
+    setLikedIds((prev) => (reaction === "like" ? [...without(prev), tweetId] : without(prev)));
+    setDislikedIds((prev) => (reaction === "dislike" ? [...without(prev), tweetId] : without(prev)));
+  }
 
-    setLiked(tweetId, !wasLiked); // 1. update the UI immediately (optimistic)
+  async function toggle(tweetId: string, kind: "like" | "dislike") {
+    const before = reactionOf(tweetId);
+
+    setReaction(tweetId, before === kind ? null : kind); // 1. update the UI immediately (optimistic)
     try {
-      const res = await fetch(`/api/tweets/${tweetId}/like`, {
-        method: "POST",
-      });
-      if (!res.ok) throw new Error("Like failed");
+      const res = await fetch(`/api/tweets/${tweetId}/${kind}`, { method: "POST" });
+      if (!res.ok) throw new Error(`${kind} failed`);
 
-      const data: { liked: boolean } = await res.json();
-      setLiked(tweetId, data.liked); // 2. trust the server's answer
+      const data: { liked: boolean; disliked: boolean } = await res.json();
+      setReaction(tweetId, data.liked ? "like" : data.disliked ? "dislike" : null); // 2. trust the server
     } catch {
-      setLiked(tweetId, wasLiked); // 3. something failed: roll back
+      setReaction(tweetId, before); // 3. something failed: roll back
     }
   }
 
   return (
-    <LikesContext.Provider value={{ likedTweetIds, toggleLike }}>
+    <LikesContext.Provider
+      value={{
+        likedTweetIds,
+        dislikedTweetIds,
+        toggleLike: (id) => toggle(id, "like"),
+        toggleDislike: (id) => toggle(id, "dislike"),
+      }}
+    >
       {children}
     </LikesContext.Provider>
   );

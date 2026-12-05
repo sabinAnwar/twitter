@@ -1,10 +1,11 @@
-// app/tweet/[id]/page.tsx
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import FeedSkeleton from "@/app/components/FeedSkeleton";
 import PageTitle from "@/app/components/PageTitle";
 import TweetCard from "@/app/components/TweetCard";
-import { readTweet } from "@/lib/tweets";
+import Comments from "@/app/components/Comments";
+import { readComments, readTweet } from "@/lib/tweets";
 
 interface TweetDetailProps {
   params: Promise<{ id: string }>;
@@ -14,7 +15,7 @@ interface TweetDetailProps {
 async function TweetContent({ params }: TweetDetailProps) {
   await connection();
   const { id } = await params;
-  const tweet = await readTweet(id);
+  const [tweet, comments] = await Promise.all([readTweet(id), readComments(id)]);
 
   if (!tweet) {
     notFound();
@@ -22,23 +23,26 @@ async function TweetContent({ params }: TweetDetailProps) {
 
   return (
     <>
-      <TweetCard tweet={tweet} large />
-      <p className="border-b border-line px-4 py-3 text-sm text-gray-500">
-        Posted on{" "}
-        {new Date(tweet.createdAt).toLocaleString("en-US", {
-          dateStyle: "long",
-          timeStyle: "short",
-        })}
-      </p>
+      <article className="card overflow-hidden">
+        <TweetCard tweet={tweet} large />
+        <p className="border-t border-line bg-[#f8fbff] px-6 py-3 text-sm text-muted">
+          Posted on{" "}
+          {new Date(tweet.createdAt).toLocaleString("en-US", {
+            dateStyle: "long",
+            timeStyle: "short",
+          })}
+        </p>
+      </article>
+      <Comments tweetId={tweet._id} initialComments={comments} />
     </>
   );
 }
 
 export default function TweetDetail({ params }: TweetDetailProps) {
   return (
-    <main>
+    <main className="mx-auto max-w-2xl">
       <PageTitle title="Tweet" backHref="/" />
-      <Suspense fallback={<p className="px-4 py-10 text-center text-gray-500">Loading tweet…</p>}>
+      <Suspense fallback={<FeedSkeleton />}>
         <TweetContent params={params} />
       </Suspense>
     </main>
