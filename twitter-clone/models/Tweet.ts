@@ -7,7 +7,7 @@ export interface ITweetImage {
   contentType: string;
   width: number;
   height: number;
-  hasFaces?: boolean; // true → hidden in production (lib/visibility.ts)
+  hasFaces?: boolean; // true → hidden from everyone (lib/visibility.ts)
 }
 
 // 1. The INTERFACE: what a tweet looks like, for TypeScript

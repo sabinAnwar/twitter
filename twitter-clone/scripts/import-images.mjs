@@ -5,7 +5,7 @@
 //   node --env-file=.env.local scripts/import-images.mjs "<folder>" <username>
 //
 // Text and the "hasFaces" flag come from scripts/slack-images.json.
-// Images with hasFaces: true are hidden in production (see lib/visibility.ts).
+// Images with hasFaces: true are hidden from everyone (see lib/visibility.ts).
 // An image that is not in the JSON counts as "has faces", to be safe.
 // Running it again doesn't add duplicates: it updates text and hasFaces instead.
 // Images with "skip": true in the JSON are never imported.
@@ -80,7 +80,7 @@ for (const file of files) {
       { $set: { content: text, "image.hasFaces": hasFaces, updatedAt: new Date() } },
     );
     updated++;
-    console.log(`update  ${file}${hasFaces ? "  (faces → hidden in production)" : ""}`);
+    console.log(`update  ${file}${hasFaces ? "  (faces → hidden)" : ""}`);
     continue;
   }
 

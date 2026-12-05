@@ -14,7 +14,7 @@ export default function ComposeTweet({
 }: {
   username: string;
   // Returns true when the tweet was saved, so we can clear the box
-  // hasFaces: the picture shows people → it is hidden on the public (production) site
+  // hasFaces: the picture shows people → it is hidden from everyone
   onSubmit: (content: string, image: PreparedImage | null, hasFaces: boolean) => Promise<boolean>;
 }) {
   const [content, setContent] = useState("");
@@ -111,7 +111,7 @@ export default function ComposeTweet({
             <span>
               This picture shows people
               <span className="block text-xs text-muted">
-                Pictures with people are hidden on the public site. Untick only if nobody is in it.
+                Pictures with people are hidden from everyone. Untick only if nobody is in it.
               </span>
             </span>
           </label>

@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let file: File | null = null;
   let width = 1200;
   let height = 900;
-  let hasFaces = true; // unknown → treat as "shows people" (hidden in production)
+  let hasFaces = true; // unknown → treat as "shows people" (hidden from everyone)
 
   try {
     if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
