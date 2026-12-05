@@ -25,7 +25,7 @@ async function TweetContent({ params }: TweetDetailProps) {
     <>
       <article className="card overflow-hidden">
         <TweetCard tweet={tweet} large />
-        <p className="border-t border-line bg-[#f8fbff] px-6 py-3 text-sm text-muted">
+        <p className="border-t border-line bg-surface-2 px-6 py-3 text-sm text-muted">
           Posted on{" "}
           {new Date(tweet.createdAt).toLocaleString("en-US", {
             dateStyle: "long",

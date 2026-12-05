@@ -19,12 +19,20 @@ export const metadata: Metadata = {
   description: "Share your thoughts. Explore trending tweets. Connect with the world.",
 };
 
+// Runs before the page is painted, so a saved dark theme doesn't flash white.
+// No saved choice → follow the operating system.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning // the theme script adds the "dark" class before React loads
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <Providers>
           {/* Menu on the left, the page on the right. On phones the menu is a top bar. */}

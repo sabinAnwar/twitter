@@ -9,7 +9,7 @@ export default function PageTitle({ title, backHref }: { title: string; backHref
         <Link
           href={backHref}
           aria-label="Back to the feed"
-          className="rounded-lg border border-line bg-white p-2 text-navy shadow-sm hover:bg-accent-soft hover:text-accent"
+          className="rounded-lg border border-line bg-surface p-2 text-navy shadow-sm hover:bg-accent-soft hover:text-accent"
         >
           <ArrowLeftIcon />
         </Link>

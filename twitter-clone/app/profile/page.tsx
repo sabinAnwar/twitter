@@ -65,14 +65,14 @@ export default function ProfilePage() {
     <main className="mx-auto max-w-2xl pt-20">
       {/* Profile card with the avatar sticking out at the top (sample design) */}
       <section className="card relative px-6 pb-8 pt-20 text-center">
-        <div className="absolute -top-14 left-1/2 -translate-x-1/2 rounded-full border-4 border-white shadow-md">
+        <div className="absolute -top-14 left-1/2 -translate-x-1/2 rounded-full border-4 border-surface shadow-md">
           <Avatar username={user.username} size={112} autoPlay />
         </div>
         <p className="text-sm font-semibold uppercase tracking-wider text-accent">My Profile</p>
         <h1 className="mt-1 text-3xl font-bold text-navy">{user.username}</h1>
         <p className="mt-1 text-muted">@{user.username}</p>
 
-        <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 divide-x divide-line rounded-xl border border-line bg-[#f8fbff]">
+        <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface-2">
           {stats.map((stat) => (
             <div key={stat.label} className="px-2 py-3">
               <dt className="text-xs text-muted">{stat.label}</dt>

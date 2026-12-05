@@ -43,7 +43,7 @@ export default function CodingGirl({ className = "" }: { className?: string }) {
       <style>{CSS}</style>
 
       {/* soft background blob */}
-      <circle cx="180" cy="160" r="128" fill="#e3eefe" />
+      <circle cx="180" cy="160" r="128" style={{ fill: "var(--accent-soft)" }} />
       <circle cx="292" cy="70" r="20" fill="#f3e8ff" />
       <circle cx="62" cy="96" r="12" fill="#ffe4ec" />
 

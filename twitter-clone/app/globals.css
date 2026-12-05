@@ -1,17 +1,58 @@
 @import "tailwindcss";
 
+/* Bonus toolbox: dark mode with a manual toggle. `dark:` classes and the
+   colours below follow the "dark" class on <html> (set by ThemeToggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Colours taken from the ReDI sample design: light blue page, white cards,
-   dark navy headings and a bright blue for buttons and links. */
+   dark navy headings and a bright blue for buttons and links.
+   Each colour is a CSS variable, so dark mode only has to swap the values. */
+:root {
+  --page: #eef5fd;
+  --surface: #ffffff;
+  --surface-2: #f8fbff;
+  --navy: #0f2a4a;
+  --ink: #1c2a3a;
+  --body: #16212e;
+  --muted: #5b6b80;
+  --line: #e4ecf5;
+  --accent-soft: #e8f1fe;
+}
+
+.dark {
+  --page: #0b1220;
+  --surface: #121a2b;
+  --surface-2: #18223a;
+  --navy: #e7eefb;
+  --ink: #d5deec;
+  --body: #d5deec;
+  --muted: #93a2b8;
+  --line: #24314a;
+  --accent-soft: #1c2c4b;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-accent: #2f7cf6;
   --color-accent-dark: #1d64d8;
-  --color-accent-soft: #e8f1fe;
-  --color-navy: #0f2a4a;
-  --color-muted: #5b6b80;
-  --color-page: #eef5fd;
-  --color-line: #e4ecf5;
+  --color-accent-soft: var(--accent-soft);
+  --color-navy: var(--navy);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Bonus toolbox: small animations */
+  --animate-pop: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.45); }
+  100% { transform: scale(1); }
 }
 
 html {
@@ -20,11 +61,12 @@ html {
 
 html,
 body {
-  background-color: var(--color-page);
+  background-color: var(--page);
+  transition: background-color 0.2s ease;
 }
 
 body {
-  color: #16212e;
+  color: var(--body);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
@@ -52,8 +94,8 @@ body {
 /* A white card with soft corners, used everywhere */
 @utility card {
   border-radius: 1rem;
-  border: 1px solid var(--color-line);
-  background-color: #fff;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
   box-shadow:
     0 1px 2px rgb(15 42 74 / 0.04),
     0 4px 16px -6px rgb(15 42 74 / 0.08);
