@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ComposeTweet from "@/app/components/ComposeTweet";
-import Sidebar from "@/app/components/Sidebar";
-import TweetCard, { TweetCardSkeleton } from "@/app/components/TweetCard";
+import TweetCard from "@/app/components/TweetCard";
 import { useAuth } from "@/context/AuthContext";
 import type { Tweet } from "@/app/types/tweet";
 
@@ -77,7 +76,7 @@ export default function Home() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this tweet? This can't be undone.")) return;
+    if (!confirm("Delete this tweet?")) return;
 
     const res = await fetch(`/api/tweets/${id}`, { method: "DELETE" });
     if (!res.ok) {
@@ -89,64 +88,41 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6">
-      {/* Hero for visitors who are not logged in */}
-      {!authLoading && !user && (
-        <section className="mb-6 rounded-3xl bg-linear-to-br from-white to-brand-soft px-6 py-12 text-center shadow-sm ring-1 ring-slate-200/70">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            Welcome to Let&apos;s Tweet!
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
-            Share your thoughts. Explore trending tweets. Connect with the world.
+    <main className="mx-auto w-full max-w-xl px-4 py-8">
+      {user ? (
+        <ComposeTweet onSubmit={handleCreate} />
+      ) : (
+        !authLoading && (
+          <p className="border-b border-rule pb-5 text-neutral-600">
+            A small place to share short thoughts.{" "}
+            <Link href="/login?mode=register" className="text-accent underline">
+              Sign up
+            </Link>{" "}
+            or{" "}
+            <Link href="/login" className="text-accent underline">
+              log in
+            </Link>{" "}
+            to post.
           </p>
-          <Link
-            href="/login?mode=register"
-            className="mt-8 inline-block rounded-full bg-brand px-8 py-3 font-semibold text-white shadow-md shadow-blue-200 transition hover:bg-brand-dark"
-          >
-            Start Tweeting
-          </Link>
-        </section>
+        )
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
-          <h2 className="border-b border-slate-100 px-5 py-4 text-xl font-bold">
-            {user ? "Home" : "Explore Tweets"}
-          </h2>
-
-          {user && <ComposeTweet username={user.username} onSubmit={handleCreate} />}
-
-          {loading ? (
-            <>
-              <TweetCardSkeleton />
-              <TweetCardSkeleton />
-              <TweetCardSkeleton />
-            </>
-          ) : error ? (
-            <p className="px-5 py-12 text-center text-red-600">{error}</p>
-          ) : tweets.length === 0 ? (
-            <div className="px-5 py-16 text-center">
-              <p className="text-lg font-semibold">No tweets yet</p>
-              <p className="mt-1 text-slate-500">Be the first one to say something!</p>
-            </div>
-          ) : (
-            tweets.map((tweet) => (
-              <TweetCard
-                key={tweet._id}
-                tweet={tweet}
-                onVote={handleVote}
-                onDelete={handleDelete}
-              />
-            ))
-          )}
-        </section>
-
-        <div className="hidden lg:block">
-          <div className="sticky top-22">
-            <Sidebar tweets={tweets} />
-          </div>
-        </div>
-      </div>
+      {loading ? (
+        <p className="py-8 text-neutral-500">Loading tweets…</p>
+      ) : error ? (
+        <p className="py-8 text-red-600">{error}</p>
+      ) : tweets.length === 0 ? (
+        <p className="py-8 text-neutral-500">No tweets yet. Be the first one!</p>
+      ) : (
+        tweets.map((tweet) => (
+          <TweetCard
+            key={tweet._id}
+            tweet={tweet}
+            onVote={handleVote}
+            onDelete={handleDelete}
+          />
+        ))
+      )}
     </main>
   );
 }

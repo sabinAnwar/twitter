@@ -1,37 +1,21 @@
 @import "tailwindcss";
 
-/* Design tokens: one place to change the look of the whole app */
+/* One accent colour, everything else is black, grey and paper */
 @theme inline {
-  --color-brand: #1d8cf8;
-  --color-brand-dark: #1570d1;
-  --color-brand-soft: #e8f3ff;
-  --color-page: #f3f8fd;
+  --color-accent: #1f4fd1;
+  --color-paper: #fbfaf7;
+  --color-ink: #1a1a1a;
+  --color-rule: #e4e1da;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background-color: var(--color-page);
-  color: #0f172a; /* slate-900 */
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-/* Skeleton shimmer for loading states */
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: #e2e8f0;
-}
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  animation: shimmer 1.4s infinite;
+a {
+  color: inherit;
 }
