@@ -11,13 +11,14 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Home page `/` with the list of tweets → `app/page.tsx`
 - Dynamic tweet page `/tweet/[id]` → `app/tweet/[id]/page.tsx`
 - Navigation between feed and tweet (`<Link>`) → `app/components/TweetCard.tsx` (tweet text links to its page), `app/components/PageTitle.tsx` (← back)
-- Tweets fetched from an API route → `app/api/tweets/route.ts` (GET), used in `app/page.tsx`
+- Tweets API route → `app/api/tweets/route.ts` (GET)
+- **Server-side rendered feed**: `app/page.tsx` is a Server Component that reads the tweets on the server (`lib/tweets.ts` → `readTweets`) and passes them to the client `app/components/Feed.tsx` for posting, voting and deleting
 - Reusable tweet component with author, content and time → `app/components/TweetCard.tsx`, `lib/format.ts` (`timeAgo`)
 - TypeScript interface for a tweet → `app/types/tweet.ts`
 - Global layout → `app/layout.tsx`
-- Loading states → `app/tweet/[id]/loading.tsx`, `<Suspense>` in `app/tweet/[id]/page.tsx`, "Loading tweets…" in `app/page.tsx`
-- Error handling → `app/error.tsx` (error page), `app/not-found.tsx` (404), error message in `app/page.tsx`
-- Bonus: like button → `app/components/TweetCard.tsx`
+- Loading states → `app/loading.tsx`, `app/tweet/[id]/loading.tsx`, `<Suspense>` + `app/components/FeedSkeleton.tsx` in `app/page.tsx` and `app/tweet/[id]/page.tsx`
+- Error handling → `app/error.tsx` (error page), `app/not-found.tsx` (404)
+- Bonus: like button → `app/components/TweetCard.tsx` (now like + dislike, see Extra features)
 - Bonus: form to add new tweets → `app/components/ComposeTweet.tsx`
 
 ## Milestone 2: API routes, routing, backend ✅
@@ -27,7 +28,7 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Reading and writing a file on disk → `app/api/hello/route.ts` (`note.txt`), page `app/hello/page.tsx`
 - Create tweets and store them on disk (`tweets.json`) → done in commit `4d2bc0a`, later replaced by MongoDB in Milestone 3
 - Typed request bodies and state → `app/api/tweets/route.ts`, `app/page.tsx`
-- Styling with Tailwind, responsive layout and navigation (project README, week 2) → `app/globals.css`, `app/layout.tsx` (two columns, top bar on phones), `app/components/Header.tsx`
+- Styling with Tailwind, responsive layout and navigation (project README, week 2), colours and cards from the ReDI `sample-design` → `app/globals.css`, `app/layout.tsx`, `app/components/SideMenu.tsx` (small left menu: Home, Profile, Post a Tweet; top bar + slide-in menu on phones), `app/components/HomeHero.tsx` (welcome banner with `app/components/CodingGirl.tsx`, an original animated anime-style girl coding, pure SVG + CSS), `app/components/Avatar.tsx` + `app/components/AnimatedEmoji.tsx` (animated Google Noto emoji characters instead of letters: tiny still picture, animation plays on hover), login with Log in / Sign up tabs, profile card
 
 ## Milestone 3: Databases (MongoDB + Mongoose) ✅
 
@@ -48,7 +49,7 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Register / login / logout / me → `app/api/auth/register/route.ts`, `login/route.ts`, `logout/route.ts`, `me/route.ts`
 - AuthContext (who is logged in) → `context/AuthContext.tsx`
 - Providers in the layout → `app/providers.tsx`, `app/layout.tsx`
-- Header / menu with login state → `app/components/Header.tsx`
+- Menu with login state → `app/components/SideMenu.tsx`
 - Login + register page → `app/login/page.tsx`
 - `POST /api/tweets` needs a login, author comes from the token → `app/api/tweets/route.ts`
 - `GET` + `DELETE` with owner check (`401` / `400` / `403` / `404`) → `app/api/tweets/[id]/route.ts`
@@ -73,6 +74,17 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Read-only file system handled → `app/api/hello/route.ts`
 - Stretch: Docker → `next.config.ts` (`output: "standalone"`), `Dockerfile`, `.dockerignore`
 - ⏳ Still to do by you: import the repo on Vercel (Root Directory `twitter-clone`), add `MONGODB_URI` + a new `JWT_SECRET`, deploy, then register, tweet and like on the live URL
+
+## Extra features (beyond the milestones)
+
+- **Images in tweets** → pick an image in `app/components/ComposeTweet.tsx`; the browser shrinks it first (`lib/image.ts`, max 1600 px JPEG); `POST /api/tweets` accepts `FormData` (`app/api/tweets/route.ts`, JPEG/PNG/WebP/GIF, max 3 MB); stored in MongoDB (`image` in `models/Tweet.ts`) and served by `GET /api/tweets/[id]/image` (`app/api/tweets/[id]/image/route.ts`). Lists of tweets never include the image bytes (`select("-image.data")`).
+- **Like and dislike (one per user)** → `likedBy` / `dislikedBy` in `models/Tweet.ts`; `POST /api/tweets/[id]/like` and `/dislike` (shared logic in `lib/reactions.ts`): click again to take it back, liking removes your dislike and the other way round. `context/LikesContext.tsx` keeps both lists with optimistic updates + rollback. These buttons replace the unlimited ▲/▼ counters of Milestone 3 in the UI; the M3 `PATCH` route with `$inc` is still in the API.
+- **Comments** → `models/Comment.ts`; `GET` / `POST /api/tweets/[id]/comments` (login needed to post, author from the token); `DELETE /api/comments/[id]` (only your own: `401` / `400` / `403` / `404`); deleting a tweet deletes its comments. Server-rendered on the tweet page (`app/tweet/[id]/page.tsx` + `app/components/Comments.tsx`), comment count on every tweet card.
+
+- **Private for now (IP allowlist)** → `proxy.ts` runs before every page, API route and image; while `ALLOWED_IPS` is set (in `.env.local`, template in `.env.local.example`), every other IP address gets `403 This app is private for now.` Remove the variable to open the app. On Vercel add `ALLOWED_IPS` as an environment variable too.
+- **Faces hidden in production** → `lib/visibility.ts`: tweets whose image has `image.hasFaces: true` are left out of every query (feed, tweet page, image URL, likes, comments) when `NODE_ENV=production`. Override with `HIDE_FACE_IMAGES=true|false`. When uploading, the tweet box asks "This picture shows people" (on by default).
+- **Import a folder of images as tweets** → `scripts/import-images.mjs` (shrinks each image with `sharp`, saves it in MongoDB; text and `hasFaces` come from `scripts/slack-images.json`; running it again updates instead of duplicating):
+  `node --env-file=.env.local scripts/import-images.mjs "<folder>" <username>`
 
 ---
 
