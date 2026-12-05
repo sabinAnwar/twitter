@@ -2,6 +2,8 @@
 
 A Twitter-style social feed built during the [ReDI School Full Stack Bootcamp](https://github.com/ReDI-School/fullstack_bootcamp/tree/main/projects/02_twitter_clone).
 
+➡️ **See [MILESTONES.md](MILESTONES.md) for what each milestone implemented and where.**
+
 **Features**
 
 - Feed of tweets stored in MongoDB, with likes, upvotes and downvotes
