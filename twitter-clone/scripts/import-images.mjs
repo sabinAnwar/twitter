@@ -73,7 +73,8 @@ for (const file of files) {
   const { text, hasFaces } = infoFor(file);
 
   // importedFrom remembers the file name: already there → only update the text
-  const existing = await tweets.findOne({ importedFrom: file, author: username });
+  // (the author may have been changed by scripts/seed-community.mjs)
+  const existing = await tweets.findOne({ importedFrom: file });
   if (existing) {
     await tweets.updateOne(
       { _id: existing._id },
