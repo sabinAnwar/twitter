@@ -28,7 +28,7 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - Reading and writing a file on disk → `app/api/hello/route.ts` (`note.txt`), page `app/hello/page.tsx`
 - Create tweets and store them on disk (`tweets.json`) → done in commit `4d2bc0a`, later replaced by MongoDB in Milestone 3
 - Typed request bodies and state → `app/api/tweets/route.ts`, `app/page.tsx`
-- Styling with Tailwind, responsive layout and navigation (project README, week 2), colours and cards from the ReDI `sample-design` → `app/globals.css`, `app/layout.tsx`, `app/components/SideMenu.tsx` (small left menu: Home, Profile, Post a Tweet; top bar + slide-in menu on phones), `app/components/HomeHero.tsx` (welcome banner with `app/components/CodingGirl.tsx`, an original animated anime-style girl coding, pure SVG + CSS), `app/components/Avatar.tsx` + `app/components/AnimatedEmoji.tsx` (animated Google Noto emoji characters instead of letters: tiny still picture, animation plays on hover), login with Log in / Sign up tabs, profile card
+- Styling with Tailwind, responsive layout and navigation (project README, week 2), colours and cards from the ReDI `sample-design` → `app/globals.css`, `app/layout.tsx`, `app/components/SideMenu.tsx` (floating glass card on the left: Home, Explore, Profile, Post a Tweet, dark mode and account; top bar + slide-in menu on phones), `app/components/HomeHero.tsx` (welcome banner with `app/components/CodingGirl.tsx`, an original animated anime-style girl coding, pure SVG + CSS), `app/components/Avatar.tsx` + `app/components/AnimatedEmoji.tsx` (animated Google Noto emoji characters instead of letters: tiny still picture, animation plays on hover), login with Log in / Sign up tabs, profile card
 
 ## Milestone 3: Databases (MongoDB + Mongoose) ✅
 
@@ -87,7 +87,7 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 - **Tailwind polish: small animations** → like / dislike icons pop (`animate-pop`), buttons shrink a little when pressed (`active:scale-95`), plus the animated avatars and coding girl.
 - **Server Components & ISR** → `/explore` (`app/explore/page.tsx`): the 10 most liked tweets, the same for everybody. `lib/explore.ts` caches the list with `"use cache"` + `cacheLife({ revalidate: 30 })` (with `cacheComponents` this replaces `export const revalidate = 30`) and `cacheTag("explore")`; `POST` and `DELETE` call `revalidateTag("explore", "max")`, so a new tweet shows up right away. The page shows when the list was built. Tested: same time for 30 s, new time after that and right after posting. The build still never touches the database.
 - **`proxy.ts` up close** → matcher (no redirect loop on `/login`), absolute redirect URL, `proxy` instead of `middleware`, and the route handlers still check the token themselves (Milestone 4).
-- **Caching with Redis** → not done: needs an extra hosted Redis service; for this app the Explore cache above covers the same idea.
+- **Caching with Redis** → `lib/redis.ts` (ioredis, one client kept across hot reloads) + `lib/tweets.ts`: the feed is read from Redis first (`tweets:feed:*`, 60 s) and only on a miss from MongoDB. `GET /api/tweets` answers with `X-Cache: HIT` / `MISS`. Every change (new tweet, delete, like, dislike, comment) clears the cache, so nothing is stale. Only active when `REDIS_URL` is set; if Redis is missing or down, the app reads MongoDB as before. Locally: `docker run -d --name lets-tweet-redis -p 127.0.0.1:6379:6379 redis:7-alpine` and `REDIS_URL=redis://localhost:6379`. On Vercel: add a hosted Redis (e.g. Upstash from the Vercel Marketplace) and its `REDIS_URL`.
 
 ## Extra features (beyond the milestones)
 
@@ -104,5 +104,4 @@ Each line shows **what** the milestone asks for → **where** it is in the code.
 
 ## Not done (optional extras)
 
-- Bonus toolbox: Redis caching → optional, needs an extra service
 - M5 stretch: preview deployments, static export to GitHub Pages → done in Vercel / a separate project
