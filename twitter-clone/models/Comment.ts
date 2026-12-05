@@ -1,5 +1,5 @@
 // A reply to a tweet. Each comment points to its tweet with tweetId.
-import { Schema, model, models, Model, Types } from "mongoose";
+import { Schema, model, models, deleteModel, Model, Types } from "mongoose";
 
 export interface IComment {
   tweetId: Types.ObjectId;
@@ -31,5 +31,6 @@ const CommentSchema = new Schema<IComment>(
   { timestamps: true },
 );
 
-export const Comment: Model<IComment> =
-  (models.Comment as Model<IComment>) ?? model<IComment>("Comment", CommentSchema);
+// Rebuilt on hot reload in development, so schema changes apply (see models/Tweet.ts)
+if (process.env.NODE_ENV !== "production" && models.Comment) deleteModel("Comment");
+export const Comment: Model<IComment> = model<IComment>("Comment", CommentSchema);

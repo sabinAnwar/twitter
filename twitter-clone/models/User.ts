@@ -1,4 +1,4 @@
-import { Schema, model, models, Model } from "mongoose";
+import { Schema, model, models, deleteModel, Model } from "mongoose";
 
 export interface IUser {
   username: string;
@@ -26,5 +26,6 @@ const UserSchema = new Schema<IUser>(
   { timestamps: true },
 );
 
-export const User: Model<IUser> =
-  (models.User as Model<IUser>) ?? model<IUser>("User", UserSchema);
+// Rebuilt on hot reload in development, so schema changes apply (see models/Tweet.ts)
+if (process.env.NODE_ENV !== "production" && models.User) deleteModel("User");
+export const User: Model<IUser> = model<IUser>("User", UserSchema);

@@ -5,6 +5,8 @@
 //   node --env-file=.env.local scripts/migrate-likes-to-ids.mjs
 //
 // Safe to run again: entries that already are ids are kept as they are.
+// Also repairs ids that were saved as text ("6b14..."), which happens when an
+// old dev server with the old schema is still running.
 // Names that belong to no user any more are dropped (and listed).
 import mongoose from "mongoose";
 
@@ -21,6 +23,7 @@ const tweets = db.collection("tweets");
 const users = await db.collection("users").find({}, { projection: { username: 1 } }).toArray();
 const byName = new Map(users.map((u) => [u.username, u._id]));
 const byLowerName = new Map(users.map((u) => [u.username.toLowerCase(), u._id]));
+const byIdText = new Map(users.map((u) => [u._id.toString(), u._id]));
 
 const unknown = new Set();
 function toIds(list = []) {
@@ -30,7 +33,9 @@ function toIds(list = []) {
       ids.push(entry); // already migrated
       continue;
     }
-    const id = byName.get(entry) ?? byLowerName.get(String(entry).toLowerCase());
+    // a user id saved as text ("6b14...") instead of an ObjectId, or a username
+    const id =
+      byIdText.get(String(entry)) ?? byName.get(entry) ?? byLowerName.get(String(entry).toLowerCase());
     if (id) ids.push(id);
     else unknown.add(entry);
   }
@@ -42,9 +47,15 @@ let changed = 0;
 for await (const tweet of tweets.find({}, { projection: { likedBy: 1, dislikedBy: 1 } })) {
   const likedBy = toIds(tweet.likedBy);
   const dislikedBy = toIds(tweet.dislikedBy);
-  const before = JSON.stringify([tweet.likedBy ?? [], tweet.dislikedBy ?? []]);
-  const after = JSON.stringify([likedBy, dislikedBy]);
-  if (before !== after) {
+  // update when anything was not a real ObjectId yet (a text id looks the same
+  // as an ObjectId when printed, so compare the types, not just the text)
+  const isId = (x) => x instanceof mongoose.mongo.ObjectId;
+  const old = [...(tweet.likedBy ?? []), ...(tweet.dislikedBy ?? [])];
+  const needsUpdate =
+    !old.every(isId) ||
+    likedBy.length !== (tweet.likedBy ?? []).length ||
+    dislikedBy.length !== (tweet.dislikedBy ?? []).length;
+  if (needsUpdate) {
     await tweets.updateOne({ _id: tweet._id }, { $set: { likedBy, dislikedBy } });
     changed++;
   }

@@ -1,4 +1,4 @@
-import { Schema, model, models, Model, Types } from "mongoose";
+import { Schema, model, models, deleteModel, Model, Types } from "mongoose";
 
 // An image attached to a tweet. The bytes live in MongoDB and are served by
 // GET /api/tweets/<id>/image, so lists of tweets never carry the heavy data.
@@ -77,6 +77,10 @@ const TweetSchema = new Schema<ITweet>(
   { timestamps: true },
 );
 
-// 3. The MODEL (the "models.Tweet ??" part is for hot reloading, see the guide)
-export const Tweet: Model<ITweet> =
-  (models.Tweet as Model<ITweet>) ?? model<ITweet>("Tweet", TweetSchema);
+// 3. The MODEL
+// In development, hot reloading runs this file again but Mongoose still has
+// the OLD model in memory. Reusing it (`models.Tweet ?? ...`) would silently
+// keep an old schema after you change it (e.g. likedBy: names -> ids), so we
+// drop it and build it again with the current schema.
+if (process.env.NODE_ENV !== "production" && models.Tweet) deleteModel("Tweet");
+export const Tweet: Model<ITweet> = model<ITweet>("Tweet", TweetSchema);
