@@ -1,6 +1,4 @@
-// Bonus toolbox: a manual dark mode switch.
-// The choice is saved in localStorage; without a choice the operating
-// system's setting is used (see the script in app/layout.tsx).
+
 "use client";
 
 import { useSyncExternalStore } from "react";

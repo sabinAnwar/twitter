@@ -1,7 +1,3 @@
-// Bonus toolbox, chapter 2: a public page that looks the same for everybody,
-// so it can be cached and refreshed in the background (the ISR idea).
-// connection() keeps the database away from `npm run build` (Milestone 5 edge case);
-// the cached data itself lives in lib/explore.ts.
 import { Suspense } from "react";
 import { connection } from "next/server";
 import FeedSkeleton from "@/app/components/FeedSkeleton";

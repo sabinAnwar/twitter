@@ -109,7 +109,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
         {tweet.content && (
           <Link
             href={href}
-            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-[#1c2a3a] ${
+            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-ink ${
               large ? "text-2xl leading-snug" : "text-[15.5px] leading-relaxed"
             }`}
           >

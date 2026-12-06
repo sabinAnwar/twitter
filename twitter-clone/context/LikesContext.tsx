@@ -1,4 +1,4 @@
-// Which tweets the logged-in user liked or disliked, shared across the whole app.
+
 "use client";
 
 import {

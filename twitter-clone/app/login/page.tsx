@@ -7,8 +7,6 @@ import Button from "@/app/components/Button";
 
 type Mode = "login" | "register";
 
-// /login?mode=register opens the sign-up form directly.
-// The key gives a fresh form when the URL changes (e.g. "Sign up" in the menu).
 function LoginFormFromUrl() {
   const searchParams = useSearchParams();
   const initialMode: Mode = searchParams.get("mode") === "register" ? "register" : "login";

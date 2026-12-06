@@ -15,11 +15,11 @@ export default function AnimatedEmoji({
   label,
   className = "",
 }: {
-  code: string; // e.g. "1f60e" for 😎
+  code: string; 
   size: number;
-  playing?: boolean; // the parent says "play now" (e.g. while a tweet is hovered)
-  autoPlay?: boolean; // always play
-  label?: string; // alt text; leave out for decorative emoji
+  playing?: boolean;
+  autoPlay?: boolean; 
+  label?: string; 
   className?: string;
 }) {
   const [hovered, setHovered] = useState(false);

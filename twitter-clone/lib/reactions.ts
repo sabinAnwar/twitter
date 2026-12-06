@@ -18,30 +18,30 @@ export async function reactToTweet(id: string, kind: ReactionKind) {
   }
 
   await makeSureDbIsReady();
-  const me = authUser.id; // the user id from the token (stored as an ObjectId)
-  const field = kind === "like" ? "likedBy" : "dislikedBy";
-  const other = kind === "like" ? "dislikedBy" : "likedBy";
+  // Who clicked? Their id comes from the login token, never from the browser.
+  const clickerId = authUser.id;
+  const clickedList = kind === "like" ? "likedBy" : "dislikedBy";
+  const oppositeList = kind === "like" ? "dislikedBy" : "likedBy";
+  const alreadyClicked = await Tweet.exists({ _id: id, [clickedList]: clickerId, ...visibleTweets });
 
-  // Is my username already in this array?
-  const already = await Tweet.exists({ _id: id, [field]: me, ...visibleTweets });
-
-  // Toggle: take it back if it is there. Otherwise add it ($addToSet adds
-  // the name only once) and remove me from the opposite list.
-  const update = already
-    ? { $pull: { [field]: me } }
-    : { $addToSet: { [field]: me }, $pull: { [other]: me } };
-
-  const tweet = await Tweet.findOneAndUpdate({ _id: id, ...visibleTweets }, update, {
-    returnDocument: "after",
-    projection: { likedBy: 1, dislikedBy: 1 },
-  });
+  // Add my id to the list and remove me from the opposite list.
+  const update = alreadyClicked? { $pull: { [clickedList]: clickerId }}: { $addToSet: { [clickedList]: clickerId }, $pull: { [oppositeList]: clickerId } };
+  const tweet = await Tweet.findOneAndUpdate(
+    { _id: id, ...visibleTweets },
+    update,
+    {
+      returnDocument: "after",
+      projection: { likedBy: 1, dislikedBy: 1 },
+    },
+  );
   if (!tweet) {
     return Response.json({ error: "Tweet not found" }, { status: 404 });
   }
   await clearFeedCache(); // like counts in the cached feed are now outdated
+  console.log("likedBy:", tweet.likedBy, "clickerId:", clickerId, "dislikedBy:", tweet.dislikedBy);
 
   return Response.json({
-    liked: tweet.likedBy.some((id) => id.toString() === me),
-    disliked: tweet.dislikedBy.some((id) => id.toString() === me),
+    liked: tweet.likedBy.some((id) => id.toString() === clickerId),
+    disliked: tweet.dislikedBy.some((id) => id.toString() === clickerId),
   });
 }

@@ -1,5 +1,4 @@
-// The comments under a tweet. The first list comes from the server,
-// new comments are added here without reloading the page.
+
 "use client";
 
 import { useState, type SubmitEvent } from "react";
