@@ -14,6 +14,7 @@ function createClient(): Redis | null {
   const client = new Redis(url, {
     maxRetriesPerRequest: 1, // don't keep a request waiting for a broken Redis
     connectTimeout: 2000,
+    enableOfflineQueue: false,
   });
   client.on("error", (error) => console.warn("[redis]", error.message));
   return client;

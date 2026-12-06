@@ -1,5 +1,5 @@
 // Small inline SVG icons. They use "currentColor", so the text colour styles them.
-import type { SVGProps } from "react";
+import { type SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -22,23 +22,31 @@ function Base({ children, ...props }: IconProps) {
   );
 }
 
-export function ThumbUpIcon({ filled, ...props }: IconProps & { filled?: boolean }) {
+export function ThumbUpIcon({
+  filled,
+  ...props
+}: IconProps & { filled?: boolean }) {
   return (
     <Base {...props}>
       <path
         d="M7 10.5v10H4.5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1H7zm0 0 3.6-7.1a1.9 1.9 0 0 1 3.5 1.3l-.9 4.3h5.3a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"
-        fill={filled ? "currentColor" : "none"}
+        fill={filled ? "#DBEAFE" : "none"}
+        stroke={filled ? "#2f7cf6" : "currentColor"}
       />
     </Base>
   );
 }
 
-export function ThumbDownIcon({ filled, ...props }: IconProps & { filled?: boolean }) {
+export function ThumbDownIcon({
+  filled,
+  ...props
+}: IconProps & { filled?: boolean }) {
   return (
     <Base {...props}>
       <path
         d="M17 13.5v-10h2.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H17zm0 0-3.6 7.1a1.9 1.9 0 0 1-3.5-1.3l.9-4.3H5.5a2 2 0 0 1-2-2.4l1.4-7a2 2 0 0 1 2-1.6H17"
-        fill={filled ? "currentColor" : "none"}
+        fill={filled ? "#FBEAEC" : "none"}
+        stroke={filled ? " #D66B7B" : "#64748B"}
       />
     </Base>
   );

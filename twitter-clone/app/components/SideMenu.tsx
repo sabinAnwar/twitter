@@ -1,6 +1,3 @@
-// The menu on the left: a clean, solid card with Home, Explore, Profile and
-// a Post button, plus dark mode and your account at the bottom.
-// On phones it becomes a small top bar with a slide-in menu.
 "use client";
 
 import { Suspense, useState, type ReactNode } from "react";

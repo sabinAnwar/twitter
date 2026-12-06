@@ -1,5 +1,4 @@
 // Google's Noto Animated Emoji (CC BY 4.0): https://googlefonts.github.io/noto-emoji-animation/
-// Shows the tiny still picture (a few KB) and only loads the animation
 // (200–800 KB) when it should play: on hover, when `playing` is true, or with `autoPlay`.
 "use client";
 

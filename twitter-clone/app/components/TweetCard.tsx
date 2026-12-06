@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLikes } from "@/context/LikesContext";
 import Avatar from "@/app/components/Avatar";
-import { CommentIcon, ThumbDownIcon, ThumbUpIcon, TrashIcon } from "@/app/components/Icons";
+import {
+  CommentIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+  TrashIcon,
+} from "@/app/components/Icons";
 import { timeAgo } from "@/lib/format";
 import type { Tweet } from "@/app/types/tweet";
 
@@ -19,17 +23,17 @@ interface TweetCardProps {
 
 export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
   const { user } = useAuth();
-  const { likedTweetIds, dislikedTweetIds, toggleLike, toggleDislike } = useLikes();
+  const { likedTweetIds, dislikedTweetIds, toggleLike, toggleDislike } =
+    useLikes();
   const router = useRouter();
-  const [hovered, setHovered] = useState(false); // the avatar animates while hovered
 
   const liked = likedTweetIds.includes(tweet._id);
   const disliked = dislikedTweetIds.includes(tweet._id);
-
+ 
   // Everyone else's reactions come from the server data, yours comes from Context.
   // That way the numbers change the moment you click, before the server answered.
-  // likedBy / dislikedBy contain user ids, so we compare with my id
-  const others = (ids: string[] = []) => ids.filter((id) => id !== user?.id).length;
+  const others = (names: string[] = []) =>
+    names.filter((n) => n !== user?.username).length;
   const likeCount = others(tweet.likedBy) + (liked ? 1 : 0);
   const dislikeCount = others(tweet.dislikedBy) + (disliked ? 1 : 0);
 
@@ -46,7 +50,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
   }
 
   const action =
-    "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted transition active:scale-110";
+    "flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted transition-colors";
 
   const picture = tweet.image && (
     <Image
@@ -61,16 +65,20 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
 
   return (
     <article
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`flex gap-4 transition-colors hover:bg-surface-2 ${large ? "p-6" : "px-6 py-5"}`}
+      className={`flex gap-4 transition-colors hover:bg-[#f8fbff] ${large ? "p-6" : "px-6 py-5"}`}
     >
-      <Avatar username={tweet.author} size={large ? 56 : 48} playing={hovered} />
+      <Avatar username={tweet.author} size={large ? 56 : 48} />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <div className={`min-w-0 ${large ? "" : "flex flex-wrap items-baseline gap-x-2"}`}>
-            <p className={`truncate font-semibold text-navy ${large ? "text-lg" : ""}`}>{tweet.author}</p>
+          <div
+            className={`min-w-0 ${large ? "" : "flex flex-wrap items-baseline gap-x-2"}`}
+          >
+            <p
+              className={`truncate font-semibold text-navy ${large ? "text-lg" : ""}`}
+            >
+              {tweet.author}
+            </p>
             <p className="truncate text-sm text-muted">@{tweet.author}</p>
           </div>
 
@@ -90,7 +98,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
                 onClick={() => onDelete(tweet._id)}
                 aria-label="Delete tweet"
                 title="Delete"
-                className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600"
+                className="ml-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600"
               >
                 <TrashIcon width={16} height={16} />
               </button>
@@ -101,7 +109,7 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
         {tweet.content && (
           <Link
             href={href}
-            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-ink ${
+            className={`mt-1.5 block whitespace-pre-wrap wrap-break-word text-[#1c2a3a] ${
               large ? "text-2xl leading-snug" : "text-[15.5px] leading-relaxed"
             }`}
           >
@@ -112,11 +120,19 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
         {picture &&
           (large ? (
             // On the tweet page: open the full picture in a new tab
-            <a href={imageUrl} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-line">
+            <a
+              href={imageUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 block overflow-hidden rounded-xl border border-line"
+            >
               {picture}
             </a>
           ) : (
-            <Link href={href} className="mt-3 block overflow-hidden rounded-xl border border-line">
+            <Link
+              href={href}
+              className="mt-3 block overflow-hidden rounded-xl border border-line"
+            >
               {picture}
             </Link>
           ))}
@@ -134,22 +150,18 @@ export default function TweetCard({ tweet, onDelete, large }: TweetCardProps) {
             onClick={() => requireLogin(() => toggleLike(tweet._id))}
             aria-pressed={liked}
             title={liked ? "Remove like" : "Like"}
-            className={`${action} ${liked ? "text-accent" : "hover:bg-accent-soft hover:text-accent"}`}
+            className={`thumbs-up ${action} ${liked ? "text-accent" : "hover:bg-accent-soft hover:text-accent"}`}
           >
-            <span key={String(liked)} className={liked ? "animate-pop" : ""}>
-              <ThumbUpIcon filled={liked} />
-            </span>
+            <ThumbUpIcon filled={liked} />
             {likeCount}
           </button>
           <button
             onClick={() => requireLogin(() => toggleDislike(tweet._id))}
             aria-pressed={disliked}
             title={disliked ? "Remove dislike" : "Dislike"}
-            className={`${action} ${disliked ? "text-rose-600" : "hover:bg-rose-500/10 hover:text-rose-600"}`}
+            className={`${action} ${disliked ? "text-rose-600" : "hover:bg-rose-50 hover:text-rose-600"}`}
           >
-            <span key={String(disliked)} className={disliked ? "animate-pop" : ""}>
-              <ThumbDownIcon filled={disliked} />
-            </span>
+            <ThumbDownIcon filled={disliked} />
             {dislikeCount}
           </button>
         </div>

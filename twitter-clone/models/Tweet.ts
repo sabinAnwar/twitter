@@ -36,7 +36,7 @@ const TweetImageSchema = new Schema<ITweetImage>(
 // 2. The SCHEMA: the blueprint that Mongoose enforces at runtime
 const TweetSchema = new Schema<ITweet>(
   {
-    // Not "required" any more: a tweet can be only an image.
+   
     // The POST route checks that there is text OR an image.
     content: {
       type: String,
