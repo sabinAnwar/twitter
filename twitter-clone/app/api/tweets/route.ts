@@ -2,6 +2,8 @@ import { revalidateTag } from "next/cache";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { EXPLORE_TAG } from "@/lib/explore";
+import { updateHashtagCounts } from "@/lib/hashtag-store";
+import { extractHashtags } from "@/lib/hashtags";
 import { clearFeedCache, readTweetsWithCacheStatus, toTweet } from "@/lib/tweets";
 import { Tweet } from "@/models/Tweet";
 
@@ -67,10 +69,13 @@ export async function POST(request: Request) {
     return Response.json({ error: "The image is too big (max 3 MB)" }, { status: 413 });
   }
 
+  const hashtags = extractHashtags(text);
+
   await makeSureDbIsReady();
   try {
     const tweet = await Tweet.create({
       content: text,
+      hashtags,
       // The author comes from the verified token, NOT from the request body.
       author: authUser.username,
       image: file
@@ -83,6 +88,7 @@ export async function POST(request: Request) {
           }
         : undefined,
     });
+    await updateHashtagCounts([], hashtags);
     revalidateTag(EXPLORE_TAG, "max"); // the Explore page re-builds on its next visit
     await clearFeedCache(); // and Redis forgets the old feed
     return Response.json(toTweet(tweet), { status: 201 });

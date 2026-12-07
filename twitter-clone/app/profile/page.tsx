@@ -40,10 +40,8 @@ export default function ProfilePage() {
     loadMyTweets();
   }, [user]);
 
-  async function handleDelete(id: string) {
-    if (!confirm("Delete this tweet?")) return;
-    const res = await fetch(`/api/tweets/${id}`, { method: "DELETE" });
-    if (res.ok) setTweets((previous) => previous.filter((t) => t._id !== id));
+  function handleDeleted(id: string) {
+    setTweets((previous) => previous.filter((t) => t._id !== id));
   }
 
   if (loading || !user) {
@@ -96,7 +94,7 @@ export default function ProfilePage() {
       ) : (
         <div className="card divide-y divide-line overflow-hidden">
           {tweets.map((tweet) => (
-            <TweetCard key={tweet._id} tweet={tweet} onDelete={handleDelete} />
+            <TweetCard key={tweet._id} tweet={tweet} onDeleted={handleDeleted} />
           ))}
         </div>
       )}

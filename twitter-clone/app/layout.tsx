@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Let's Tweet",
+  title: "Fullstack Tweets",
   description: "Share your thoughts. Explore trending tweets. Connect with the world.",
 };
 

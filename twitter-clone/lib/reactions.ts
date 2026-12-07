@@ -2,6 +2,7 @@
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { notifyLike, removeLikeNotification } from "@/lib/notifications";
 import { clearFeedCache } from "@/lib/tweets";
 import { visibleTweets } from "@/lib/visibility";
 import { Tweet } from "@/models/Tweet";
@@ -31,17 +32,24 @@ export async function reactToTweet(id: string, kind: ReactionKind) {
     update,
     {
       returnDocument: "after",
-      projection: { likedBy: 1, dislikedBy: 1 },
+      projection: { likedBy: 1, dislikedBy: 1, author: 1, content: 1 },
     },
   );
   if (!tweet) {
     return Response.json({ error: "Tweet not found" }, { status: 404 });
   }
   await clearFeedCache(); // like counts in the cached feed are now outdated
-  console.log("likedBy:", tweet.likedBy, "clickerId:", clickerId, "dislikedBy:", tweet.dislikedBy);
 
-  return Response.json({
-    liked: tweet.likedBy.some((id) => id.toString() === clickerId),
-    disliked: tweet.dislikedBy.some((id) => id.toString() === clickerId),
-  });
+  const liked = tweet.likedBy.some((id) => id.toString() === clickerId);
+  const disliked = tweet.dislikedBy.some((id) => id.toString() === clickerId);
+
+  // Tell the author about a new like. Dislikes don't notify anyone (that would just be mean).
+  if (kind === "like" && liked) {
+    await notifyLike(tweet.author, authUser.username, tweet._id, tweet.content);
+  } else if (!liked) {
+    // Unliked, or switched to a dislike: the like notification goes away
+    await removeLikeNotification(authUser.username, tweet._id);
+  }
+
+  return Response.json({ liked, disliked });
 }

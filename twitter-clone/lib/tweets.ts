@@ -72,8 +72,8 @@ const FEED_SECONDS = 60;
 export type CacheStatus = "HIT" | "MISS" | "OFF";
 
 // All tweets, newest first (server-side rendering of the home feed).
-// Asks Redis first; only on a miss does it read MongoDB.
 export async function readTweetsWithCacheStatus(): Promise<{ tweets: Tweet[]; cache: CacheStatus }> {
+  // await new Promise((resolve) => setTimeout(resolve, 3000)); 
   const cached = await cacheGet(FEED_KEY);
   if (cached) {
     return { tweets: JSON.parse(cached) as Tweet[], cache: "HIT" };
@@ -82,10 +82,15 @@ export async function readTweetsWithCacheStatus(): Promise<{ tweets: Tweet[]; ca
   await makeSureDbIsReady();
   // "-image.data" = leave out the image bytes, the list only needs the size.
   const [docs, counts] = await Promise.all([
-    TweetModel.find(visibleTweets).select("-image.data").sort({ createdAt: -1 }).lean(),
+    TweetModel.find(visibleTweets)
+      .select("-image.data")
+      .sort({ createdAt: -1 })
+      .lean(),
     commentCounts(),
   ]);
-  const tweets = docs.map((doc) => toTweet(doc, counts.get(doc._id.toString()) ?? 0));
+  const tweets = docs.map((doc) =>
+    toTweet(doc, counts.get(doc._id.toString()) ?? 0),
+  );
 
   await cacheSet(FEED_KEY, JSON.stringify(tweets), FEED_SECONDS);
   return { tweets, cache: redisEnabled ? "MISS" : "OFF" };
@@ -124,4 +129,17 @@ export async function readComments(tweetId: string): Promise<Comment[]> {
   await makeSureDbIsReady();
   const docs = await CommentModel.find({ tweetId }).sort({ createdAt: 1 }).lean();
   return docs.map(toComment);
+}
+
+// All tweets with a hashtag, newest first (the /hashtag/<tag> page)
+export async function readTweetsByHashtag(tag: string): Promise<Tweet[]> {
+  await makeSureDbIsReady();
+  const [docs, counts] = await Promise.all([
+    TweetModel.find({ hashtags: tag.toLowerCase(), ...visibleTweets })
+      .select("-image.data")
+      .sort({ createdAt: -1 })
+      .lean(),
+    commentCounts(),
+  ]);
+  return docs.map((doc) => toTweet(doc, counts.get(doc._id.toString()) ?? 0));
 }

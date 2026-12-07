@@ -53,7 +53,7 @@ function LoginForm({ initialMode }: { initialMode: Mode }) {
 
   return (
     <>
-      <h1 className="text-center text-4xl font-bold tracking-tight text-navy">Let&apos;s Tweet</h1>
+      <h1 className="text-center text-4xl font-bold tracking-tight text-navy">Fullstack Tweets</h1>
 
       {/* Log in | Sign up tabs, like the sample design */}
       <div role="tablist" className="mt-8 flex border-b border-line">

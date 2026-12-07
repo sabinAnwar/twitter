@@ -27,7 +27,8 @@ export function proxy(request: NextRequest) {
     return new NextResponse("This app is private for now.", { status: 403 });
   }
 
-  if (request.nextUrl.pathname.startsWith("/profile")) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/profile") || pathname.startsWith("/notifications")) {
     const token = request.cookies.get(COOKIE_NAME)?.value;
     // Not just "is there a cookie?" but "is it a valid, unexpired token?"
     if (!token || !verifyToken(token)) {
@@ -38,7 +39,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Every path except Next.js' own static files. Only /profile is redirected,
+// Every path except Next.js' own static files. Only /profile and /notifications are redirected,
 // so /login can't loop. API routes still check the login themselves (401).
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],

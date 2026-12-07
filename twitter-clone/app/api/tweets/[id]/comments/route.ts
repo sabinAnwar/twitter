@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { notifyComment } from "@/lib/notifications";
 import { visibleTweets } from "@/lib/visibility";
 import { clearFeedCache, readComments, toComment } from "@/lib/tweets";
 import { Comment } from "@/models/Comment";
@@ -36,7 +37,8 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
 
   await makeSureDbIsReady();
-  if (!(await Tweet.exists({ _id: id, ...visibleTweets }))) {
+  const tweet = await Tweet.findOne({ _id: id, ...visibleTweets }).select("author");
+  if (!tweet) {
     return Response.json({ error: "Tweet not found" }, { status: 404 });
   }
 
@@ -47,6 +49,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       content,
     });
     await clearFeedCache(); // the comment count changed
+    await notifyComment(tweet.author, authUser.username, tweet._id, comment._id, content);
     return Response.json(toComment(comment), { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error creating comment";

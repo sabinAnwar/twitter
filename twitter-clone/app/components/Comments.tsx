@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Avatar from "@/app/components/Avatar";
+import TweetText from "@/app/components/TweetText";
 import { TrashIcon } from "@/app/components/Icons";
 import { timeAgo } from "@/lib/format";
 import type { Comment } from "@/app/types/tweet";
@@ -154,7 +155,7 @@ export default function Comments({
                   </div>
                 </div>
                 <p className="mt-0.5 whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed text-ink">
-                  {comment.content}
+                  <TweetText text={comment.content} />
                 </p>
               </div>
             </li>

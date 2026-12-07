@@ -4,6 +4,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useNotifications } from "@/context/NotificationsContext";
 import AnimatedEmoji from "@/app/components/AnimatedEmoji";
 import Avatar from "@/app/components/Avatar";
 import ThemeToggle from "@/app/components/ThemeToggle";
@@ -14,6 +15,7 @@ type MenuLinkProps = {
   label: string;
   icon: (playing: boolean) => ReactNode; // the icon animates while the link is hovered
   onClick?: () => void;
+  badge?: number; // e.g. unread notifications
 };
 
 // usePathname() is only known at request time. With cacheComponents enabled,
@@ -31,7 +33,7 @@ function ActiveMenuLink(props: MenuLinkProps) {
   return <MenuLinkView {...props} active={active} />;
 }
 
-function MenuLinkView({ href, label, icon, active, onClick }: MenuLinkProps & { active: boolean }) {
+function MenuLinkView({ href, label, icon, active, onClick, badge }: MenuLinkProps & { active: boolean }) {
   const [hovered, setHovered] = useState(false);
   return (
     <Link
@@ -50,8 +52,17 @@ function MenuLinkView({ href, label, icon, active, onClick }: MenuLinkProps & { 
         {icon(hovered)}
       </span>
       {label}
-      {/* little dot on the page you are on */}
-      {active && <span className="ml-auto h-2 w-2 rounded-full bg-accent" aria-hidden />}
+      {badge ? (
+        <span
+          className="ml-auto min-w-6 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-xs font-bold text-white"
+          aria-label={`${badge} unread`}
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
+      ) : (
+        // little dot on the page you are on
+        active && <span className="ml-auto h-2 w-2 rounded-full bg-accent" aria-hidden />
+      )}
     </Link>
   );
 }
@@ -59,13 +70,14 @@ function MenuLinkView({ href, label, icon, active, onClick }: MenuLinkProps & { 
 // The card itself (used on desktop and inside the phone menu)
 function MenuCard({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const { user, loading, logout } = useAuth();
+  const { unread } = useNotifications();
 
   return (
     <div className="flex h-full flex-col rounded-3xl border border-line bg-surface p-4 shadow-sm">
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-2 pt-1">
           <Link href="/" onClick={onNavigate} className="text-2xl font-bold tracking-tight text-accent">
-            Let&apos;s Tweet
+            Fullstack Tweets
           </Link>
           {onClose && (
             <button onClick={onClose} aria-label="Close menu" className="rounded-xl p-2 text-navy hover:bg-surface">
@@ -87,6 +99,15 @@ function MenuCard({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: 
             icon={(playing) => <AnimatedEmoji code="1f525" size={24} playing={playing} />}
             onClick={onNavigate}
           />
+          {user && (
+            <MenuLink
+              href="/notifications"
+              label="Notifications"
+              icon={(playing) => <AnimatedEmoji code="1f514" size={24} playing={playing} />}
+              onClick={onNavigate}
+              badge={unread}
+            />
+          )}
           <MenuLink
             href="/profile"
             label="Profile"
@@ -189,7 +210,7 @@ export default function SideMenu() {
       {/* Phones: small top bar + slide-in menu */}
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 md:hidden">
         <Link href="/" className="text-xl font-bold tracking-tight text-accent">
-          Let&apos;s Tweet
+          Fullstack Tweets
         </Link>
         <button
           onClick={() => setOpen(true)}

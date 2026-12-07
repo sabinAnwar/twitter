@@ -1,8 +1,4 @@
 # Milestone 5 (stretch): run the app in Docker
-#   docker build . -t lets-tweet
-#   docker run -p 3000:80 -e MONGODB_URI="..." -e JWT_SECRET="..." lets-tweet
-# Secrets are passed when the container starts, never baked into the image.
-
 FROM node:24 AS builder
 WORKDIR /app
 COPY package*.json ./

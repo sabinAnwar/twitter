@@ -17,6 +17,7 @@ export interface ITweet {
   downvotes: number;
   likedBy: Types.ObjectId[]; // ids of the users who liked it
   dislikedBy: Types.ObjectId[];
+  hashtags: string[]; // lowercase tags from the text, without "#"
   image?: ITweetImage;
   createdAt: Date;
   updatedAt: Date;
@@ -67,6 +68,13 @@ const TweetSchema = new Schema<ITweet>(
     dislikedBy: {
       type: [{ type: Schema.Types.ObjectId, ref: "User" }],
       default: [],
+    },
+    // Saved from the text on create/edit (lib/hashtags.ts), so "all tweets
+    // with #nextjs" is a quick indexed lookup instead of searching every text.
+    hashtags: {
+      type: [String],
+      default: [],
+      index: true,
     },
     image: {
       type: TweetImageSchema,

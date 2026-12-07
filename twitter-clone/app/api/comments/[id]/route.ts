@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
+import { removeCommentNotification } from "@/lib/notifications";
 import { clearFeedCache } from "@/lib/tweets";
 import { Comment } from "@/models/Comment";
 
@@ -28,6 +29,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   }
 
   await comment.deleteOne();
+  await removeCommentNotification(comment._id);
   await clearFeedCache();
   return Response.json({ message: "Comment deleted" });
 }

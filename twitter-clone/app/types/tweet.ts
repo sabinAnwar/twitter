@@ -17,3 +17,13 @@ export interface Comment {
   content: string;
   createdAt: string;
 }
+
+export interface AppNotification {
+  _id: string;
+  actor: string;
+  type: "like" | "comment";
+  tweetId: string;
+  text: string; // the comment, or the start of the liked tweet
+  read: boolean;
+  createdAt: string;
+}

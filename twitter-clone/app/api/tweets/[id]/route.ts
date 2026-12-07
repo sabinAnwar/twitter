@@ -3,6 +3,9 @@ import { isValidObjectId } from "mongoose";
 import { getAuthUser } from "@/lib/auth";
 import { EXPLORE_TAG } from "@/lib/explore";
 import { makeSureDbIsReady } from "@/lib/db";
+import { updateHashtagCounts } from "@/lib/hashtag-store";
+import { extractHashtags } from "@/lib/hashtags";
+import { removeTweetNotifications } from "@/lib/notifications";
 import { clearFeedCache } from "@/lib/tweets";
 import { visibleTweets } from "@/lib/visibility";
 import { Comment } from "@/models/Comment";
@@ -63,6 +66,62 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   return Response.json(tweet);
 }
 
+// PUT /api/tweets/<id>  with body { "content": "new text" }
+// Edit the text → logged in AND only your own tweets (same checks as DELETE)
+export async function PUT(request: Request, { params }: RouteContext) {
+  const authUser = await getAuthUser();
+  if (!authUser) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  if (!isValidObjectId(id)) {
+    return Response.json({ error: "Invalid tweet id" }, { status: 400 });
+  }
+
+  let content: unknown;
+  try {
+    ({ content } = await request.json());
+  } catch {
+    return Response.json({ error: "Invalid request body" }, { status: 400 });
+  }
+  if (typeof content !== "string") {
+    return Response.json({ error: "content must be a string" }, { status: 400 });
+  }
+  const text = content.trim();
+
+  await makeSureDbIsReady();
+  const tweet = await Tweet.findById(id).select("-image.data");
+  if (!tweet) {
+    return Response.json({ error: "Tweet not found" }, { status: 404 });
+  }
+  if (tweet.author !== authUser.username) {
+    return Response.json(
+      { error: "You can only edit your own tweets" },
+      { status: 403 },
+    );
+  }
+  const hashtags = extractHashtags(text);
+
+  // Same rule as creating: text OR an image
+  if (!text && !tweet.image) {
+    return Response.json({ error: "Write something or add an image" }, { status: 400 });
+  }
+
+  try {
+    // runValidators: the schema check (max 280 characters) runs on updates too
+    await Tweet.updateOne({ _id: id }, { content: text, hashtags }, { runValidators: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Error editing tweet";
+    return Response.json({ error: message }, { status: 400 });
+  }
+
+  await updateHashtagCounts(extractHashtags(tweet.content), hashtags); // tags of the old text → new text
+  revalidateTag(EXPLORE_TAG, "max");
+  await clearFeedCache();
+  return Response.json({ content: text });
+}
+
 // DELETE /api/tweets/<id>  →  logged in AND only your own tweets
 export async function DELETE(_request: Request, { params }: RouteContext) {
   // 1. Who are you?
@@ -94,6 +153,8 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
   await tweet.deleteOne();
   await Comment.deleteMany({ tweetId: tweet._id }); // its comments go too
+  await removeTweetNotifications(tweet._id); // and the notifications about it
+  await updateHashtagCounts(extractHashtags(tweet.content), []); // its hashtags lose one tweet
   revalidateTag(EXPLORE_TAG, "max");
   await clearFeedCache();
   return Response.json({ message: "Tweet deleted successfully" });

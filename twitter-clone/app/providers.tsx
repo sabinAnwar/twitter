@@ -3,12 +3,15 @@
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { LikesProvider } from "@/context/LikesContext";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 
-// LikesProvider uses useAuth(), so it has to sit INSIDE AuthProvider
+// LikesProvider and NotificationsProvider use useAuth(), so they sit INSIDE AuthProvider
 export default function Providers({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
-      <LikesProvider>{children}</LikesProvider>
+      <LikesProvider>
+        <NotificationsProvider>{children}</NotificationsProvider>
+      </LikesProvider>
     </AuthProvider>
   );
 }

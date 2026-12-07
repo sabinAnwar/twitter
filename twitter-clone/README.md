@@ -1,4 +1,4 @@
-# Let's Tweet – Twitter Clone
+# Fullstack Tweets – Twitter Clone
 
 A Twitter-style social feed built during the [ReDI School Full Stack Bootcamp](https://github.com/ReDI-School/fullstack_bootcamp/tree/main/projects/02_twitter_clone).
 

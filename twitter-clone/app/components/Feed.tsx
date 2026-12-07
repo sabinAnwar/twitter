@@ -1,6 +1,6 @@
 // The interactive part of the home page. The tweets arrive already loaded
-// from the server (initialTweets); here we only handle posting and deleting.
-// Likes and dislikes are handled in TweetCard + LikesContext.
+// from the server (initialTweets); here we only handle posting.
+// Editing, deleting, likes and dislikes are handled in TweetCard (+ LikesContext).
 "use client";
 
 import { useState } from "react";
@@ -50,17 +50,9 @@ export default function Feed({ initialTweets }: { initialTweets: Tweet[] }) {
     return true;
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm("Delete this tweet?")) return;
-
-    const res = await fetch(`/api/tweets/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      const err: { error: string } = await res.json();
-      alert(err.error);
-      return;
-    }
+  // TweetCard asks, deletes and refreshes itself. Here we only drop it from the list.
+  function handleDeleted(id: string) {
     setTweets((previous) => previous.filter((t) => t._id !== id));
-    router.refresh();
   }
 
   return (
@@ -78,7 +70,7 @@ export default function Feed({ initialTweets }: { initialTweets: Tweet[] }) {
               <TweetCard
                 key={tweet._id}
                 tweet={tweet}
-                onDelete={handleDelete}
+                onDeleted={handleDeleted}
               />
             ))}
           </div>
