@@ -1,8 +1,5 @@
 // Keeping the hashtags table up to date (server only).
-// Call it with the tags a tweet had before and has now:
-//   new tweet  → updateHashtagCounts([], tags)
-//   edit       → updateHashtagCounts(oldTags, newTags)
-//   delete     → updateHashtagCounts(oldTags, [])
+// Call it with the tags a tweet had before and has now: updateHashtagCounts(oldTags, newTags)
 import { Hashtag } from "@/models/Hashtag";
 import { makeSureDbIsReady } from "@/lib/db";
 
