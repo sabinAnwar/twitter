@@ -9,6 +9,7 @@ import { useLikes } from "@/context/LikesContext";
 import Avatar from "@/app/components/Avatar";
 import Button from "@/app/components/Button";
 import TweetText from "@/app/components/TweetText";
+import HashtagTextarea from "@/app/components/HashtagTextarea";
 import {
   CommentIcon,
   PencilIcon,
@@ -39,11 +40,12 @@ export default function TweetCard({ tweet, onDeleted, large }: TweetCardProps) {
   const [draft, setDraft] = useState(tweet.content);
   const [busy, setBusy] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [hovered, setHovered] = useState(false); // the avatar emoji animates while the card is hovered
 
   const liked = likedTweetIds.includes(tweet._id);
   const disliked = dislikedTweetIds.includes(tweet._id);
  
-  // Everyone else's reactions come from the server data, yours comes from Context.
+  
   // That way the numbers change the moment you click, before the server answered.
   const others = (names: string[] = []) =>
     names.filter((n) => n !== user?.username).length;
@@ -139,11 +141,13 @@ export default function TweetCard({ tweet, onDeleted, large }: TweetCardProps) {
   return (
     <article
       onClick={openTweet}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={`flex gap-4 transition-colors hover:bg-surface-2 ${large ? "p-6" : "px-6 py-5"} ${
         cardClickable ? "cursor-pointer" : ""
       }`}
     >
-      <Avatar username={tweet.author} size={large ? 56 : 48} />
+      <Avatar username={tweet.author} size={large ? 56 : 48} playing={hovered} />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
@@ -198,14 +202,15 @@ export default function TweetCard({ tweet, onDeleted, large }: TweetCardProps) {
 
         {editing ? (
           <div className="mt-2">
-            <textarea
+            <HashtagTextarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={MAX_LENGTH}
               rows={3}
               autoFocus
               aria-label="Edit tweet text"
-              className="w-full resize-none rounded-xl border border-line bg-surface p-3 text-ink outline-none focus:border-accent"
+              className="p-3"
+              frameClassName="rounded-xl border border-line bg-surface focus-within:border-accent"
             />
             <div className="mt-2 flex items-center justify-end gap-2">
               <span className="mr-auto text-sm text-muted">

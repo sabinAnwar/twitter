@@ -6,6 +6,7 @@ import Avatar from "@/app/components/Avatar";
 import { CloseIcon, ImageIcon } from "@/app/components/Icons";
 import { prepareImage, type PreparedImage } from "@/lib/image";
 import Button from "@/app/components/Button";
+import HashtagTextarea from "@/app/components/HashtagTextarea";
 
 const MAX_LENGTH = 280;
 
@@ -66,7 +67,7 @@ export default function ComposeTweet({
         <label htmlFor="compose-text" className="sr-only">
           Your tweet
         </label>
-        <textarea
+        <HashtagTextarea
           id="compose-text"
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -78,7 +79,8 @@ export default function ComposeTweet({
           }}
           placeholder="What's happening?"
           rows={3}
-          className="w-full resize-none bg-transparent py-2 text-xl text-navy placeholder:text-muted/80 focus:outline-none"
+          className="py-2 text-xl"
+          textColor="text-navy"
         />
 
         {image && (

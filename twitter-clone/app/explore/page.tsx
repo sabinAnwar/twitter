@@ -8,8 +8,7 @@ import { readExploreTweets } from "@/lib/explore";
 
 async function ExploreContent() {
   await connection();
-  const { tweets, trending, generatedAt } = await readExploreTweets();
-  const time = new Date(generatedAt).toLocaleTimeString("en-GB", { timeZone: "Europe/Berlin" });
+  const { tweets, trending } = await readExploreTweets();
 
   return (
     <>
@@ -31,10 +30,6 @@ async function ExploreContent() {
           </ul>
         </section>
       )}
-      <p className="mb-4 text-sm text-muted">
-        List built at <strong className="text-navy">{time}</strong> (Berlin time). It is cached and
-        rebuilt in the background at most every 30 seconds, or right after a new tweet.
-      </p>
       {tweets.length === 0 ? (
         <div className="card px-6 py-10 text-center text-muted">Nothing here yet.</div>
       ) : (
